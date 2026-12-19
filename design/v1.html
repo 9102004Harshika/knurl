@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VersionNext Commerce — Temir Enamel Sort Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Arvo:ital,wght@0,700;1,700&family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Cold colors ONLY — Kazakhstan winter railway enamel shop-sign palette */
+  :root {
+    --font-condensed: 'Big Shoulders Display', 'Arial Narrow', 'Bahnschrift Condensed', 'Impact', sans-serif;
+    --font-block: 'Anton', 'Arial Black', 'Franklin Gothic Heavy', 'Impact', sans-serif;
+    --font-slab: 'Arvo', 'Rockwell', 'Georgia', 'Cambria', serif;
+    --font-mono: 'IBM Plex Mono', 'Cascadia Mono', 'Consolas', monospace;
+    --font-ui: 'IBM Plex Sans', 'Segoe UI', 'Bahnschrift', system-ui, sans-serif;
+
+    /* Outer steel-and-enamel frame (Light / Day Frost mode) */
+    --wall-bg: #1e3242;
+    --rail-seam: #0f1e2b;
+    --fascia-bg: #0c1f30;
+    --fascia-ink: #e8f5fa;
+    --fascia-sub: #7fc7d6;
+    --switch-bg: #d3e5ee;
+    --switch-ink: #0e2436;
+    --switch-line: #17344a;
+    --plate-bg: #e9f4f8;
+    --plate-ink: #0c2132;
+    --plate-border: #0e283d;
+    --accent-cyan: #72e4f2;
+    --accent-cyan-deep: #0b6f7c;
+    --accent-cobalt: #134066;
+    --accent-ice: #eef8fc;
+    --accent-frost: #b4d4e3;
+    --footer-bg: #0c1f30;
+    --footer-ink: #9fc5d6;
+    --modal-bg: #0e2436;
+    --modal-surface: #143249;
+    --modal-ink: #edf7fa;
+    --modal-muted: #98bed0;
+    --rivet: #4d738a;
+  }
+
+  [data-theme="dark"] {
+    --wall-bg: #070f17;
+    --rail-seam: #03070b;
+    --fascia-bg: #06111c;
+    --fascia-ink: #dff4fa;
+    --fascia-sub: #66d7e8;
+    --switch-bg: #0f202e;
+    --switch-ink: #d4ecf4;
+    --switch-line: #28516b;
+    --plate-bg: #142838;
+    --plate-ink: #e3f4fa;
+    --plate-border: #4ea8bd;
+    --accent-cyan: #67e6f5;
+    --accent-cyan-deep: #138a99;
+    --accent-cobalt: #1d5885;
+    --accent-ice: #e4f7fc;
+    --accent-frost: #2a4c63;
+    --footer-bg: #06111c;
+    --footer-ink: #72b2c7;
+    --modal-bg: #081520;
+    --modal-surface: #0f2436;
+    --modal-ink: #e8f6fa;
+    --modal-muted: #7cb0c4;
+    --rivet: #2d556e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--wall-bg);
+    color: var(--switch-ink);
+    font-family: var(--font-ui);
+    overflow-x: hidden;
+  }
+
+  /* Main fixed-proportion station board filling 1440x900 exactly */
+  .board-shell {
+    width: 1440px;
+    height: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--wall-bg);
+    position: relative;
+    overflow: hidden;
+    border-left: 3px solid var(--rail-seam);
+    border-right: 3px solid var(--rail-seam);
+  }
+
+  /* Brushed enamel paint sheen overlay (sparse, subtle, cold only) */
+  .paint-grain {
+    background-image:
+      repeating-linear-gradient(
+        92deg,
+        rgba(220, 244, 252, 0.03) 0px,
+        rgba(220, 244, 252, 0.03) 2px,
+        transparent 2px,
+        transparent 11px
+      ),
+      repeating-linear-gradient(
+        -1deg,
+        rgba(6, 18, 28, 0.05) 0px,
+        rgba(6, 18, 28, 0.05) 1px,
+        transparent 1px,
+        transparent 7px
+      );
+  }
+
+  /* ── 1. PAINTED FASCIA HEADER (74px) ───────────────────────────── */
+  .fascia {
+    height: 74px;
+    flex: 0 0 74px;
+    background: var(--fascia-bg);
+    color: var(--fascia-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    position: relative;
+    border-bottom: 4px solid var(--rail-seam);
+    box-shadow: inset 0 -2px 0 rgba(114, 228, 242, 0.35);
+    z-index: 20;
+  }
+
+  /* Hand-painted double frost pinstripe along fascia bottom */
+  .fascia::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 5px;
+    height: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(124, 232, 245, 0.52) 0px,
+      rgba(124, 232, 245, 0.52) 64px,
+      transparent 64px,
+      transparent 72px,
+      rgba(226, 245, 250, 0.36) 72px,
+      rgba(226, 245, 250, 0.36) 118px,
+      transparent 118px,
+      transparent 125px
+    );
+    pointer-events: none;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Painted mixed-found-letter enamel logo */
+  .brand-sign {
+    display: inline-flex;
+    align-items: baseline;
+    position: relative;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .brand-sign .b-ver {
+    font-family: var(--font-condensed);
+    font-weight: 900;
+    font-size: 38px;
+    letter-spacing: 1px;
+    color: var(--accent-ice);
+    background: #144a6e;
+    padding: 2px 7px 3px 8px;
+    border: 2px solid var(--accent-cyan);
+    transform: rotate(-1.3deg);
+    display: inline-block;
+    box-shadow: 3px 3px 0 #040d14;
+  }
+
+  .brand-sign .b-sion {
+    font-family: var(--font-slab);
+    font-weight: 700;
+    font-style: italic;
+    font-size: 27px;
+    color: #091d2d;
+    background: var(--accent-cyan);
+    padding: 4px 8px 4px 7px;
+    margin-left: -3px;
+    border: 2px solid #091d2d;
+    transform: rotate(1.1deg) translateY(-2px);
+    display: inline-block;
+    box-shadow: 2px 3px 0 #040d14;
+  }
+
+  .brand-sign .b-next {
+    font-family: var(--font-block);
+    font-size: 30px;
+    letter-spacing: 1.5px;
+    color: var(--accent-cyan);
+    background: #0d2b38;
+    padding: 3px 9px 2px;
+    margin-left: -2px;
+    border: 2px solid var(--accent-ice);
+    transform: rotate(-0.6deg) translateY(1px);
+    display: inline-block;
+    box-shadow: 3px 3px 0 #040d14;
+  }
+
+  /* Inline non-blocking CSS-animated enamel semaphore loader */
+  .signal-loader {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 24px;
+    padding: 3px 6px;
+    border: 1.5px solid rgba(114, 228, 242, 0.48);
+    background: #081824;
+    transform: rotate(-1deg);
+  }
+
+  .signal-loader span {
+    width: 4px;
+    background: var(--accent-cyan);
+    display: block;
+    animation: railBar 1.15s ease-in-out infinite;
+  }
+  .signal-loader span:nth-child(1) { height: 7px; animation-delay: 0s; background: #9bdceb; }
+  .signal-loader span:nth-child(2) { height: 15px; animation-delay: 0.18s; background: #67e6f5; }
+  .signal-loader span:nth-child(3) { height: 11px; animation-delay: 0.36s; background: #e8f6fa; }
+
+  @keyframes railBar {
+    0%, 100% { transform: scaleY(0.45); opacity: 0.6; }
+    50% { transform: scaleY(1.08); opacity: 1; }
+  }
+
+  .station-meta {
+    display: flex;
+    flex-direction: column;
+    border-left: 2px solid rgba(127, 199, 214, 0.35);
+    padding-left: 12px;
+    line-height: 1.15;
+  }
+
+  .station-meta .meta-top {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+  }
+
+  .station-meta .meta-sub {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: #c2dce8;
+    letter-spacing: 0.3px;
+  }
+
+  .fascia-center-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.9px;
+    color: #b7d7e6;
+    background: #102a40;
+    border: 1.5px solid #2b5b78;
+    padding: 5px 10px;
+    transform: rotate(0.4deg);
+  }
+
+  .fascia-center-tag .arrow-paint {
+    color: var(--accent-cyan);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* Utility plaques (Wishlist, Cart, Bell, Dark Toggle) */
+  .utility-plaques {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .util-btn {
+    appearance: none;
+    background: #112d44;
+    color: var(--accent-ice);
+    border: 2px solid #4c8ca8;
+    padding: 6px 11px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #040c13;
+    transition: background 0.12s ease, color 0.12s ease, transform 0.08s ease;
+    position: relative;
+  }
+
+  .util-btn:hover {
+    background: var(--accent-cyan);
+    color: #071926;
+    border-color: var(--accent-ice);
+    transform: translate(-1px, -1px);
+  }
+
+  .util-btn .count-box {
+    background: var(--accent-cyan);
+    color: #071926;
+    padding: 0 5px;
+    font-size: 11px;
+    min-width: 19px;
+    text-align: center;
+    line-height: 16px;
+    border: 1px solid #071926;
+  }
+
+  .util-btn:hover .count-box {
+    background: #071926;
+    color: var(--accent-cyan);
+  }
+
+  .util-btn.theme-btn {
+    background: #194d5a;
+    border-color: var(--accent-cyan);
+  }
+
+  .bell-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--accent-cyan);
+    display: inline-block;
+    transform: rotate(45deg);
+    border: 1px solid #071926;
+  }
+
+  /* ── 2. SORTING & SYSTEM HEALTH SWITCH RAIL (56px) ─────────────── */
+  .switch-rail {
+    height: 54px;
+    flex: 0 0 54px;
+    background: var(--switch-bg);
+    color: var(--switch-ink);
+    border-bottom: 4px solid var(--rail-seam);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+    position: relative;
+    z-index: 15;
+  }
+
+  .cat-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .cat-plaque {
+    appearance: none;
+    border: 2px solid var(--switch-line);
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    font-family: var(--font-condensed);
+    font-weight: 900;
+    font-size: 13.5px;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+    padding: 5px 8px 4px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(7, 20, 31, 0.32);
+    transition: background 0.1s ease, color 0.1s ease, transform 0.08s ease;
+    white-space: nowrap;
+  }
+
+  .cat-plaque:nth-child(even) { transform: rotate(-0.5deg); }
+  .cat-plaque:nth-child(odd) { transform: rotate(0.4deg); }
+
+  .cat-plaque:hover {
+    background: var(--accent-cobalt);
+    color: var(--accent-ice);
+    transform: translateY(-1px) rotate(0deg);
+  }
+
+  .cat-plaque.active {
+    background: #0d2a3d;
+    color: var(--accent-cyan);
+    border-color: #0d2a3d;
+    box-shadow: 2px 2px 0 var(--accent-cyan-deep);
+    transform: rotate(0deg);
+  }
+
+  [data-theme="dark"] .cat-plaque.active {
+    background: var(--accent-cyan);
+    color: #071926;
+    border-color: var(--accent-ice);
+    box-shadow: 2px 2px 0 #040d14;
+  }
+
+  .filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .search-plate {
+    display: flex;
+    align-items: center;
+    background: var(--plate-bg);
+    border: 2px solid var(--switch-line);
+    padding: 0 7px;
+    height: 32px;
+    flex: 0 0 180px;
+    width: 180px;
+    box-shadow: inset 2px 2px 0 rgba(8, 25, 38, 0.12);
+  }
+
+  .search-plate svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    stroke: var(--plate-ink);
+    margin-right: 5px;
+  }
+
+  .search-plate input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--plate-ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .search-plate input::placeholder {
+    color: var(--plate-ink);
+    opacity: 0.62;
+  }
+
+  .ctrl-select {
+    appearance: none;
+    height: 32px;
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    border: 2px solid var(--switch-line);
+    padding: 0 18px 0 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    background-image: linear-gradient(45deg, transparent 50%, var(--plate-ink) 50%), linear-gradient(135deg, var(--plate-ink) 50%, transparent 50%);
+    background-position: calc(100% - 9px) 13px, calc(100% - 5px) 13px;
+    background-size: 4px 4px, 4px 4px;
+    background-repeat: no-repeat;
+  }
+
+  .stock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 7px;
+    border: 2px solid var(--switch-line);
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .stock-toggle input {
+    accent-color: #0b5d69;
+    width: 12px;
+    height: 12px;
+    cursor: pointer;
+  }
+
+  /* System Health enamel strip */
+  .health-strip {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: #0b1f2f;
+    color: #ddf3f9;
+    border: 2px solid #1f4863;
+    padding: 3px 4px 3px 6px;
+    flex-shrink: 0;
+    box-shadow: 2px 2px 0 rgba(5, 16, 26, 0.4);
+  }
+
+  .svc-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    padding: 0 5px 0 3px;
+    border-right: 1px solid rgba(127, 199, 214, 0.25);
+    white-space: nowrap;
+  }
+
+  .svc-dot {
+    width: 7px;
+    height: 7px;
+    background: #67e6f5;
+    display: inline-block;
+    border: 1px solid #04101a;
+  }
+
+  .svc-dot.syncing {
+    animation: pulseIce 0.45s linear infinite;
+    background: #eef9fc;
+  }
+
+  @keyframes pulseIce {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+
+  .reindex-btn {
+    appearance: none;
+    background: #146a76;
+    color: #f0fbfe;
+    border: 1.5px solid #79eaf7;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .reindex-btn:hover {
+    background: #79eaf7;
+    color: #061824;
+  }
+
+  /* ── 3. THE 8-BAY HAND-PAINTED SIGN WALL (746px) ────────────────── */
+  .sign-wall {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--rail-seam);
+    position: relative;
+  }
+
+  /* Individual painted metal shop-sign bay */
+  .sign-bay {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border: 2px solid rgba(10, 24, 36, 0.9);
+    background: var(--bay-bg);
+    color: var(--bay-ink);
+    box-shadow:
+      inset 0 0 0 2px var(--bay-frame),
+      inset 0 0 0 4px rgba(8, 22, 34, 0.28);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .sign-bay:hover {
+    box-shadow:
+      inset 0 0 0 2px #7feaf7,
+      inset 0 0 0 5px rgba(8, 22, 34, 0.35),
+      0 0 0 2px #7feaf7;
+    z-index: 5;
+  }
+
+  /* Unique cold-enamel shop-sign palettes per bay (crowd of distinct vendors) */
+  .bay-cobalt {
+    --bay-bg: #11314d;
+    --bay-frame: rgba(126, 232, 245, 0.42);
+    --bay-ink: #eaf7fb;
+    --plaque-bg: #0a1f33;
+    --plaque-ink: #eff9fc;
+    --plaque-sub: #a8d2e3;
+    --plaque-accent: #72e4f2;
+    --plaque-border: #55bdd0;
+    --btn-buy-bg: #72e4f2;
+    --btn-buy-ink: #071b2b;
+    --btn-det-bg: #164166;
+    --btn-det-ink: #edf8fc;
+    --title-font: var(--font-condensed);
+  }
+
+  .bay-frost {
+    --bay-bg: #d4e7f0;
+    --bay-frame: rgba(13, 46, 70, 0.46);
+    --bay-ink: #0b2234;
+    --plaque-bg: #edf6fa;
+    --plaque-ink: #0a1e2e;
+    --plaque-sub: #294c63;
+    --plaque-accent: #0c5d6b;
+    --plaque-border: #123650;
+    --btn-buy-bg: #0d2e47;
+    --btn-buy-ink: #e8f7fb;
+    --btn-det-bg: #c6dfeb;
+    --btn-det-ink: #0a1e2e;
+    --title-font: var(--font-slab);
+  }
+
+  .bay-teal {
+    --bay-bg: #0d4b54;
+    --bay-frame: rgba(212, 244, 248, 0.44);
+    --bay-ink: #ebf8fa;
+    --plaque-bg: #082d33;
+    --plaque-ink: #effafc;
+    --plaque-sub: #a6dbe0;
+    --plaque-accent: #7ff0f7;
+    --plaque-border: #63c9d1;
+    --btn-buy-bg: #d6f5f8;
+    --btn-buy-ink: #07292e;
+    --btn-det-bg: #14636e;
+    --btn-det-ink: #f0fbfc;
+    --title-font: var(--font-block);
+  }
+
+  .bay-slateice {
+    --bay-bg: #b8d3e1;
+    --bay-frame: rgba(14, 42, 66, 0.42);
+    --bay-ink: #0c2233;
+    --plaque-bg: #0f2c42;
+    --plaque-ink: #edf7fa;
+    --plaque-sub: #a9cadb;
+    --plaque-accent: #74e3f2;
+    --plaque-border: #74e3f2;
+    --btn-buy-bg: #74e3f2;
+    --btn-buy-ink: #081c2b;
+    --btn-det-bg: #1c4766;
+    --btn-det-ink: #eef8fc;
+    --title-font: var(--font-condensed);
+  }
+
+  .bay-midnight {
+    --bay-bg: #16293d;
+    --bay-frame: rgba(130, 224, 240, 0.38);
+    --bay-ink: #e9f6fa;
+    --plaque-bg: #0c1824;
+    --plaque-ink: #edf7fa;
+    --plaque-sub: #9cc0d4;
+    --plaque-accent: #6ce3f2;
+    --plaque-border: #4a96b0;
+    --btn-buy-bg: #6ce3f2;
+    --btn-buy-ink: #071926;
+    --btn-det-bg: #203c57;
+    --btn-det-ink: #eaf6fa;
+    --title-font: var(--font-slab);
+  }
+
+  .bay-glacier {
+    --bay-bg: #c2e1e5;
+    --bay-frame: rgba(10, 62, 71, 0.42);
+    --bay-ink: #092c33;
+    --plaque-bg: #eef8f9;
+    --plaque-ink: #08272e;
+    --plaque-sub: #22545e;
+    --plaque-accent: #0f6875;
+    --plaque-border: #0f4752;
+    --btn-buy-bg: #0b4954;
+    --btn-buy-ink: #ebfafc;
+    --btn-det-bg: #b8dce0;
+    --btn-det-ink: #08272e;
+    --title-font: var(--font-block);
+  }
+
+  .bay-steelblue {
+    --bay-bg: #1d4662;
+    --bay-frame: rgba(212, 241, 250, 0.45);
+    --bay-ink: #ecf7fb;
+    --plaque-bg: #102a3d;
+    --plaque-ink: #eff9fc;
+    --plaque-sub: #a8cee0;
+    --plaque-accent: #82e9f7;
+    --plaque-border: #68b8d1;
+    --btn-buy-bg: #e2f5fa;
+    --btn-buy-ink: #0b2638;
+    --btn-det-bg: #275a7d;
+    --btn-det-ink: #eff9fc;
+    --title-font: var(--font-condensed);
+  }
+
+  .bay-graphite {
+    --bay-bg: #233747;
+    --bay-frame: rgba(145, 224, 237, 0.36);
+    --bay-ink: #e8f5fa;
+    --plaque-bg: #11202c;
+    --plaque-ink: #edf7fa;
+    --plaque-sub: #a2c3d4;
+    --plaque-accent: #74e3f2;
+    --plaque-border: #559eb3;
+    --btn-buy-bg: #74e3f2;
+    --btn-buy-ink: #081b29;
+    --btn-det-bg: #2e4b61;
+    --btn-det-ink: #eef8fc;
+    --title-font: var(--font-slab);
+  }
+
+  /* Dark mode intensifies enamel contrasts while keeping cold identities */
+  [data-theme="dark"] .bay-frost,
+  [data-theme="dark"] .bay-slateice,
+  [data-theme="dark"] .bay-glacier {
+    --bay-bg: #112e42;
+    --bay-frame: rgba(110, 230, 245, 0.48);
+    --bay-ink: #e5f5fa;
+    --plaque-bg: #081926;
+    --plaque-ink: #eaf7fb;
+    --plaque-sub: #9ac5d6;
+    --plaque-accent: #6ae6f5;
+    --plaque-border: #3c8aa1;
+    --btn-buy-bg: #6ae6f5;
+    --btn-buy-ink: #061824;
+    --btn-det-bg: #183d57;
+    --btn-det-ink: #eaf7fb;
+  }
+
+  /* Huge cropped bespoke SVG product art fills the bay canvas */
+  .bay-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .bay-art svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Painted corner tin-plate rivets */
+  .rivet {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rivet);
+    border: 1px solid rgba(5, 16, 24, 0.72);
+    z-index: 6;
+    pointer-events: none;
+  }
+  .rivet.tl { top: 6px; left: 6px; }
+  .rivet.tr { top: 6px; right: 6px; }
+
+  /* Floating painted top tags (Category + Discount stamp + Wishlist) */
+  .bay-top-bar {
+    position: absolute;
+    top: 10px;
+    left: 11px;
+    right: 11px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .bay-cat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--plaque-bg);
+    color: var(--plaque-accent);
+    border: 1.5px solid var(--plaque-border);
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    box-shadow: 2px 2px 0 rgba(5, 15, 24, 0.45);
+    pointer-events: auto;
+  }
+
+  .bay-top-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: auto;
+  }
+
+  .sale-stamp {
+    background: var(--btn-buy-bg);
+    color: var(--btn-buy-ink);
+    border: 1.5px solid var(--plaque-border);
+    padding: 2px 6px;
+    font-family: var(--font-block);
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    transform: rotate(2.4deg);
+    box-shadow: 2px 2px 0 rgba(4, 13, 20, 0.48);
+  }
+
+  .wish-btn {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    background: var(--plaque-bg);
+    color: var(--plaque-ink);
+    border: 1.5px solid var(--plaque-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(4, 13, 20, 0.45);
+    transition: transform 0.1s ease, background 0.1s ease;
+  }
+
+  .wish-btn:hover {
+    transform: scale(1.08);
+    background: var(--plaque-accent);
+    color: #061824;
+  }
+
+  .wish-btn.saved {
+    background: var(--plaque-accent);
+    color: #061824;
+  }
+
+  .wish-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Crisp opaque painted lower enamel plaque holding working product info */
+  .bay-plaque {
+    position: relative;
+    z-index: 4;
+    background: var(--plaque-bg);
+    color: var(--plaque-ink);
+    margin: 0 6px 6px;
+    padding: 7px 9px 8px;
+    border: 2px solid var(--plaque-border);
+    box-shadow: 3px 3px 0 rgba(4, 13, 20, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Hand-painted subtle dry-brush corner chip marks on every sign bay */
+  .sign-bay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background:
+      linear-gradient(125deg, rgba(226, 246, 252, 0.08) 0%, transparent 18%),
+      linear-gradient(-42deg, rgba(4, 14, 22, 0.14) 0%, transparent 16%);
+  }
+
+  /* Subtle individual hand-placed tilt across neighboring vendors */
+  .sign-bay:nth-child(2) .bay-plaque { transform: rotate(-0.35deg); }
+  .sign-bay:nth-child(3) .bay-plaque { transform: rotate(0.3deg); }
+  .sign-bay:nth-child(5) .bay-plaque { transform: rotate(0.25deg); }
+  .sign-bay:nth-child(7) .bay-plaque { transform: rotate(-0.3deg); }
+  .sign-bay:hover .bay-plaque { transform: rotate(0deg); }
+
+  .plaque-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--plaque-sub);
+    border-bottom: 1px dashed rgba(114, 178, 196, 0.42);
+    padding-bottom: 4px;
+    gap: 6px;
+  }
+
+  .plaque-rating {
+    color: var(--plaque-ink);
+    white-space: nowrap;
+  }
+
+  .plaque-rating .diamond {
+    color: var(--plaque-accent);
+    margin-right: 2px;
+  }
+
+  .plaque-stock {
+    color: var(--plaque-accent);
+    white-space: nowrap;
+  }
+
+  /* Mixed found lettering on product title — full exact names, zero clipping */
+  .plaque-title {
+    font-family: var(--title-font);
+    font-size: 16.5px;
+    line-height: 1.08;
+    font-weight: 900;
+    letter-spacing: 0.1px;
+    color: var(--plaque-ink);
+    min-height: 20px;
+  }
+
+  .bay-cobalt .plaque-title,
+  .bay-slateice .plaque-title,
+  .bay-steelblue .plaque-title {
+    font-size: 17px;
+    letter-spacing: 0.25px;
+    text-transform: uppercase;
+  }
+
+  .bay-frost .plaque-title,
+  .bay-midnight .plaque-title,
+  .bay-graphite .plaque-title {
+    font-size: 14px;
+    letter-spacing: -0.25px;
+  }
+
+  .bay-teal .plaque-title,
+  .bay-glacier .plaque-title {
+    font-size: 14px;
+    letter-spacing: 0.15px;
+  }
+
+  .plaque-title .mixed-accent {
+    font-family: var(--font-slab);
+    font-style: italic;
+    font-size: 0.86em;
+    color: var(--plaque-accent);
+    font-weight: 700;
+  }
+
+  .plaque-desc {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    line-height: 1.28;
+    color: var(--plaque-sub);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 28px;
+  }
+
+  .plaque-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 3px;
+  }
+
+  .price-stack {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.08;
+  }
+
+  .price-old {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--plaque-sub);
+    text-decoration: line-through;
+    margin-bottom: 2px;
+    min-height: 12px;
+  }
+
+  .price-now {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--plaque-ink);
+    letter-spacing: -0.5px;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-enamel {
+    appearance: none;
+    height: 30px;
+    padding: 0 9px;
+    font-family: var(--font-condensed);
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1.5px solid var(--plaque-border);
+    transition: transform 0.08s ease, filter 0.1s ease;
+    white-space: nowrap;
+  }
+
+  .btn-enamel:active {
+    transform: translateY(1px);
+  }
+
+  .btn-details {
+    background: var(--btn-det-bg);
+    color: var(--btn-det-ink);
+  }
+
+  .btn-details:hover {
+    filter: brightness(1.16);
+  }
+
+  .btn-buy {
+    background: var(--btn-buy-bg);
+    color: var(--btn-buy-ink);
+    border-color: rgba(6, 22, 34, 0.85);
+    box-shadow: 2px 2px 0 rgba(5, 16, 24, 0.45);
+  }
+
+  .btn-buy:hover {
+    filter: brightness(1.08);
+    transform: translate(-1px, -1px);
+  }
+
+  /* Empty filter state */
+  .empty-state {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #102638;
+    color: #e6f5fa;
+    border: 2px dashed #67d7e8;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .empty-state h2 {
+    font-family: var(--font-block);
+    font-size: 28px;
+    letter-spacing: 1px;
+  }
+
+  /* ── 4. BOTTOM PLATFORM RAIL (24px) ────────────────────────────── */
+  .platform-rail {
+    height: 24px;
+    flex: 0 0 24px;
+    background: var(--footer-bg);
+    color: var(--footer-ink);
+    border-top: 2px solid rgba(114, 228, 242, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+  }
+
+  /* ── MODALS & DRAWERS ───────────────────────────────────────────── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 13, 21, 0.72);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overlay.open { display: flex; }
+
+  .enamel-modal {
+    width: 480px;
+    max-width: 92vw;
+    background: var(--modal-surface);
+    color: var(--modal-ink);
+    border: 3px solid var(--accent-cyan);
+    box-shadow: 8px 8px 0 #040d14;
+    padding: 18px 20px;
+    position: relative;
+  }
+
+  .enamel-modal h3 {
+    font-family: var(--font-condensed);
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--modal-bg);
+    color: var(--accent-cyan);
+    border: 1.5px solid var(--accent-cyan);
+    width: 28px;
+    height: 28px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-meta-row {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent-cyan);
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .drawer-list {
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .drawer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--modal-bg);
+    border: 1.5px solid #2c647f;
+    padding: 8px 10px;
+    font-size: 13px;
+    gap: 10px;
+  }
+
+  .drawer-remove {
+    background: transparent;
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+    padding: 2px 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .toast-plaque {
+    position: fixed;
+    bottom: 34px;
+    right: 18px;
+    background: #081e2e;
+    color: #effafd;
+    border: 2px solid #72e4f2;
+    box-shadow: 4px 4px 0 #030b12;
+    padding: 8px 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .toast-plaque.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="board-shell paint-grain">
+
+  <!-- 1. PAINTED ENAMEL FASCIA HEADER -->
+  <header class="fascia paint-grain">
+    <div class="brand-lockup">
+      <div class="brand-sign" id="brandReset" title="Reset filters">
+        <span class="b-ver">VER</span>
+        <span class="b-sion">sion</span>
+        <span class="b-next">NEXT</span>
+      </div>
+      <div class="signal-loader" aria-label="Live catalog sync indicator" title="Live catalog sync">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="station-meta">
+        <span class="meta-top">COMMERCE · PLATFORM 04</span>
+        <span class="meta-sub">Audio, wearables &amp; desk hardware</span>
+      </div>
+    </div>
+
+    <div class="fascia-center-tag">
+      <span class="arrow-paint">&#x21C4;</span>
+      <span>SORT TRACK: AUDIO · WEARABLES · DESK · SMART</span>
+      <span class="arrow-paint">&#x21C4;</span>
+    </div>
+
+    <div class="utility-plaques">
+      <button class="util-btn" id="openWishlist" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        Saved <span class="count-box" id="wishCount">0</span>
+      </button>
+      <button class="util-btn" id="openCart" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M6 6h15l-2 9H8L6 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+        </svg>
+        Cart <span class="count-box" id="cartCount">2</span>
+      </button>
+      <button class="util-btn" id="openAlerts" type="button" title="Station alerts">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        </svg>
+        <span class="bell-dot"></span>
+      </button>
+      <button class="util-btn theme-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">
+        <span id="themeLabel">Night</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. SORTING, FILTER & SYSTEM HEALTH RAIL -->
+  <nav class="switch-rail paint-grain" aria-label="Catalog filters and system health">
+    <div class="cat-strip" id="categoryStrip">
+      <button class="cat-plaque active" data-cat="All" type="button">All</button>
+      <button class="cat-plaque" data-cat="Audio" type="button">Audio</button>
+      <button class="cat-plaque" data-cat="Wearables" type="button">Wearables</button>
+      <button class="cat-plaque" data-cat="Workspace" type="button">Workspace</button>
+      <button class="cat-plaque" data-cat="Smart Home" type="button">Smart Home</button>
+      <button class="cat-plaque" data-cat="Accessories" type="button">Accessories</button>
+    </div>
+
+    <div class="filter-controls">
+      <label class="search-plate" aria-label="Search catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.6">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search gear, SKU...">
+      </label>
+
+      <select class="ctrl-select" id="priceFilter" aria-label="Max price">
+        <option value="9999">Any Price</option>
+        <option value="150">Under $150</option>
+        <option value="300">Under $300</option>
+        <option value="650">Under $650</option>
+      </select>
+
+      <label class="stock-toggle">
+        <input type="checkbox" id="stockOnly" checked>
+        In Stock
+      </label>
+
+      <select class="ctrl-select" id="sortSelect" aria-label="Sort products">
+        <option value="featured">Sort: Order</option>
+        <option value="price-asc">Price: Low–High</option>
+        <option value="price-desc">Price: High–Low</option>
+        <option value="rating">Top Rated</option>
+        <option value="stock">Most Stock</option>
+      </select>
+    </div>
+
+    <div class="health-strip" aria-label="System health">
+      <span class="svc-item"><span class="svc-dot" id="dotMongo"></span>MongoDB</span>
+      <span class="svc-item"><span class="svc-dot" id="dotEs"></span>Elastic</span>
+      <span class="svc-item" style="border-right:none;"><span class="svc-dot" id="dotFcm"></span>FCM</span>
+      <button class="reindex-btn" id="reindexBtn" type="button">Reindex</button>
+    </div>
+  </nav>
+
+  <!-- 3. 8-BAY HAND-PAINTED SHOP-SIGN CATALOG WALL -->
+  <main class="sign-wall" id="signWall" aria-live="polite"></main>
+
+  <!-- 4. BOTTOM STEEL PLATFORM RAIL -->
+  <footer class="platform-rail">
+    <span id="statusReadout">SHOWING 8 OF 8 BAYS · ALL HARDWARE</span>
+    <span>COLD ENAMEL EDITION · ALMATY-2 DEPOT TRACK</span>
+    <span>DEPOT HARDWARE DISPATCH · ALL PRICES USD</span>
+  </footer>
+</div>
+
+<!-- MODAL: Details / Cart / Saved / Alerts -->
+<div class="overlay" id="modalOverlay" role="dialog" aria-modal="true">
+  <div class="enamel-modal">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Close">X</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-plaque" id="toastPlaque"></div>
+
+<script>
+const PRODUCTS = [
+  {
+    id: 'VN-AUD-001',
+    name: 'Aether ANC Studio Headphones',
+    titleHtml: 'Aether <span class="mixed-accent">ANC</span> Studio Headphones',
+    category: 'Audio',
+    price: 349.00,
+    oldPrice: 399.00,
+    rating: 4.9,
+    reviews: 418,
+    stock: 24,
+    desc: 'Adaptive hybrid noise cancelling, 42h battery, spatial audio.',
+    theme: 'bay-cobalt',
+    art: `
+      <svg viewBox="0 0 360 356" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Hand-painted dry-brush cobalt streaks -->
+        <path d="M-12 34 L375 18 L372 62 L-8 84 Z" fill="#0d263d" opacity="0.72"/>
+        <path d="M-10 124 L374 106 L374 136 L-10 162 Z" fill="#184369" opacity="0.58"/>
+        <path d="M220 -8 L256 -8 L194 232 L148 228 Z" fill="#163e61" opacity="0.52"/>
+        <!-- Off-register paint drop shadow -->
+        <path d="M44 218 C32 94, 118 4, 248 2 C328 2, 376 42, 396 96 L354 114 C342 74, 304 42, 246 43 C152 45, 92 108, 96 212 Z" fill="#061421" opacity="0.75"/>
+        <!-- HUGE cropped sweeping headband arc -->
+        <path d="M36 206 C20 82, 108 -12, 242 -14 C332 -14, 384 32, 404 90 L360 112 C346 62, 304 28, 242 29 C144 31, 80 100, 86 204 Z" fill="#9cc6db" stroke="#081a2a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M56 172 C52 78, 126 10, 240 6 C298 4, 342 22, 368 54 L350 64 C326 36, 288 22, 238 24 C140 28, 78 86, 76 172 Z" fill="#e5f5fa"/>
+        <!-- Headband inner cushion -->
+        <path d="M74 148 C82 72, 146 28, 238 28 C294 28, 336 48, 358 84 L334 94 C314 68, 280 54, 238 54 C162 54, 112 92, 104 152 Z" fill="#173854" stroke="#061421" stroke-width="3"/>
+        <!-- Oversized metallic yoke arm -->
+        <path d="M276 34 L318 46 L296 154 L254 142 Z" fill="#c9e4ef" stroke="#071826" stroke-width="3.5"/>
+        <path d="M286 46 L300 50 L282 138 L268 134 Z" fill="#67dce8"/>
+        <!-- Colossal cropped earcup cushion + shell -->
+        <ellipse cx="268" cy="186" rx="112" ry="96" transform="rotate(-14 268 186)" fill="#061421"/>
+        <ellipse cx="256" cy="178" rx="108" ry="92" transform="rotate(-14 256 178)" fill="#204f73" stroke="#081a2a" stroke-width="4.5"/>
+        <ellipse cx="246" cy="172" rx="92" ry="76" transform="rotate(-14 246 172)" fill="#78e4f2" stroke="#0a2438" stroke-width="3.5"/>
+        <ellipse cx="242" cy="168" rx="76" ry="60" transform="rotate(-14 242 168)" fill="#0f2c47" stroke="#081a2a" stroke-width="3"/>
+        <!-- Concentric painted grille strokes -->
+        <ellipse cx="240" cy="166" rx="54" ry="42" transform="rotate(-14 240 166)" fill="none" stroke="#99d2e6" stroke-width="3.5" stroke-dasharray="28 9 18 7"/>
+        <ellipse cx="238" cy="164" rx="34" ry="26" transform="rotate(-14 238 164)" fill="#18476b" stroke="#6ee6f5" stroke-width="2.5"/>
+        <!-- Bold painted highlight slashes -->
+        <path d="M180 120 L214 102 L222 114 L188 132 Z" fill="#edf9fc"/>
+        <rect x="218" y="156" width="38" height="7" transform="rotate(-14 237 160)" fill="#78e4f2"/>
+        <!-- Left cropped secondary cup peeking from bottom-left -->
+        <ellipse cx="52" cy="196" rx="58" ry="66" transform="rotate(14 52 196)" fill="#163e61" stroke="#061421" stroke-width="4"/>
+        <ellipse cx="64" cy="192" rx="38" ry="48" transform="rotate(14 64 192)" fill="#0a2033" stroke="#72e4f2" stroke-width="2.5"/>
+        <!-- Painted station stencil tick marks -->
+        <path d="M128 92 L144 96 M118 110 L132 114 M112 128 L124 130" stroke="#72e4f2" stroke-width="3"/>
+      </svg>`
+  },
+  {
+    id: 'VN-WRB-002',
+    name: 'Chronos Titanium Smartwatch',
+    titleHtml: 'Chronos <span class="mixed-accent">Titanium</span> Smartwatch',
+    category: 'Wearables',
+    price: 599.00,
+    oldPrice: 649.00,
+    rating: 4.8,
+    reviews: 289,
+    stock: 14,
+    desc: 'Grade-5 titanium, sapphire OLED, dual-band GPS, 10-day battery.',
+    theme: 'bay-frost',
+    art: `
+      <svg viewBox="0 0 360 356" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Hand-painted steel background planes -->
+        <path d="M-8 -8 L195 -8 L112 248 L-8 248 Z" fill="#bfd8e6"/>
+        <path d="M22 -4 L48 -4 L-6 184 L-12 162 Z" fill="#eef7fa" opacity="0.65"/>
+        <!-- Diagonal ribbed strap off-register shadow -->
+        <path d="M36 250 L218 -14 L322 52 L146 312 Z" fill="#0d2b40" opacity="0.22"/>
+        <!-- Heavy painted slate strap sweeping bottom-left to top-right -->
+        <path d="M2 238 L224 -28 L314 38 L106 304 Z" fill="#183850" stroke="#081a29" stroke-width="4"/>
+        <path d="M24 214 L72 248 M54 176 L104 210 M84 140 L132 174" stroke="#649ab5" stroke-width="4"/>
+        <path d="M206 10 L254 44 M236 -18 L284 16" stroke="#649ab5" stroke-width="4"/>
+        <!-- Colossal titanium case body (balanced framing & cropped right edge) -->
+        <rect x="108" y="28" width="206" height="206" rx="42" transform="rotate(-14 211 131)" fill="#071926"/>
+        <rect x="100" y="20" width="206" height="206" rx="42" transform="rotate(-14 203 123)" fill="#8ab2c7" stroke="#091f30" stroke-width="4.5"/>
+        <rect x="114" y="34" width="178" height="178" rx="32" transform="rotate(-14 203 123)" fill="#dceef5" stroke="#0b283d" stroke-width="2.5"/>
+        <!-- Knurled titanium crown + action button -->
+        <rect x="294" y="78" width="28" height="44" rx="5" transform="rotate(-14 308 100)" fill="#154566" stroke="#081a29" stroke-width="3.5"/>
+        <path d="M298 86 L318 82 M300 96 L320 92 M302 106 L322 102" stroke="#85e9f7" stroke-width="2.5"/>
+        <rect x="302" y="132" width="14" height="28" rx="3" transform="rotate(-14 309 146)" fill="#0d314a" stroke="#081a29" stroke-width="2.5"/>
+        <!-- Sapphire OLED deep cobalt dial -->
+        <rect x="126" y="46" width="154" height="154" rx="24" transform="rotate(-14 203 123)" fill="#0a2033" stroke="#184d6e" stroke-width="3"/>
+        <!-- Crisp painted bezel ticks -->
+        <circle cx="203" cy="123" r="60" fill="none" stroke="#53c9dc" stroke-width="2.5" stroke-dasharray="6 10"/>
+        <circle cx="203" cy="123" r="43" fill="none" stroke="#1f5c7a" stroke-width="6"/>
+        <path d="M203 80 A43 43 0 0 1 244 134" fill="none" stroke="#78eef7" stroke-width="6"/>
+        <!-- Chunky clock hands -->
+        <line x1="203" y1="123" x2="234" y2="96" stroke="#eff9fc" stroke-width="7" stroke-linecap="square"/>
+        <line x1="203" y1="123" x2="170" y2="110" stroke="#72e4f2" stroke-width="5" stroke-linecap="square"/>
+        <circle cx="203" cy="123" r="7" fill="#0a2033" stroke="#eef9fc" stroke-width="3"/>
+        <!-- Crisp enamel glass reflection slash -->
+        <path d="M138 84 L232 36 L252 50 L142 108 Z" fill="#eff9fc" opacity="0.22"/>
+      </svg>`
+  },
+  {
+    id: 'VN-WKS-003',
+    name: 'Kinetix 75% Mechanical Keyboard',
+    titleHtml: 'Kinetix 75% <span class="mixed-accent">Mechanical</span> Keyboard',
+    category: 'Workspace',
+    price: 189.00,
+    oldPrice: null,
+    rating: 4.9,
+    reviews: 532,
+    stock: 31,
+    desc: 'Gasket CNC aluminum, hot-swap tactile switches, rotary knob.',
+    theme: 'bay-teal',
+    art: `
+      <svg viewBox="0 0 360 356" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Painted teal block texture -->
+        <path d="M-8 14 L370 -4 L370 76 L-8 104 Z" fill="#13606a" opacity="0.65"/>
+        <!-- HUGE tilted aluminum keyboard slab cropping both left & right edges -->
+        <g transform="rotate(-11 180 124)">
+          <rect x="-46" y="42" width="468" height="196" rx="10" fill="#051c20"/>
+          <rect x="-54" y="34" width="468" height="196" rx="10" fill="#b7d8e0" stroke="#062226" stroke-width="4.5"/>
+          <rect x="-40" y="48" width="440" height="168" rx="4" fill="#0b3138" stroke="#062226" stroke-width="3"/>
+          <!-- Row 1: varied hand-painted keycaps -->
+          <rect x="-32" y="56" width="32" height="28" rx="2" fill="#6fe6f2" stroke="#062226" stroke-width="2.5"/>
+          <text x="-16" y="74" text-anchor="middle" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#062226">ESC</text>
+          <rect x="6" y="56" width="30" height="28" rx="2" fill="#e6f5f7" stroke="#062226" stroke-width="2.5"/>
+          <rect x="42" y="56" width="30" height="28" rx="2" fill="#d3ebef" stroke="#062226" stroke-width="2.5"/>
+          <rect x="78" y="56" width="30" height="28" rx="2" fill="#e6f5f7" stroke="#062226" stroke-width="2.5"/>
+          <rect x="114" y="56" width="30" height="28" rx="2" fill="#1d5663" stroke="#062226" stroke-width="2.5"/>
+          <rect x="150" y="56" width="30" height="28" rx="2" fill="#1d5663" stroke="#062226" stroke-width="2.5"/>
+          <rect x="186" y="56" width="30" height="28" rx="2" fill="#d3ebef" stroke="#062226" stroke-width="2.5"/>
+          <rect x="222" y="56" width="30" height="28" rx="2" fill="#e6f5f7" stroke="#062226" stroke-width="2.5"/>
+          <rect x="258" y="56" width="30" height="28" rx="2" fill="#c7e2e8" stroke="#062226" stroke-width="2.5"/>
+          <!-- Stenciled keycap legend ticks -->
+          <path d="M13 68 L29 68 M49 68 L61 68 M85 68 L99 68 M193 68 L206 68 M229 68 L242 68 M265 68 L278 68" stroke="#184b57" stroke-width="2" opacity="0.55"/>
+          <!-- Oversized signature CNC rotary encoder knob -->
+          <circle cx="332" cy="70" r="26" fill="#061d21"/>
+          <circle cx="328" cy="66" r="24" fill="#d8f2f5" stroke="#062226" stroke-width="3.5"/>
+          <circle cx="328" cy="66" r="16" fill="#104954" stroke="#6ee8f5" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <line x1="328" y1="66" x2="340" y2="54" stroke="#effbfc" stroke-width="3"/>
+          <!-- Row 2 -->
+          <rect x="-26" y="92" width="44" height="28" rx="2" fill="#1b4f5c" stroke="#062226" stroke-width="2.5"/>
+          <rect x="24" y="92" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="60" y="92" width="30" height="28" rx="2" fill="#cde6eb" stroke="#062226" stroke-width="2.5"/>
+          <rect x="96" y="92" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="132" y="92" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="168" y="92" width="30" height="28" rx="2" fill="#7be8f2" stroke="#062226" stroke-width="2.5"/>
+          <text x="183" y="110" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#062226">V</text>
+          <rect x="204" y="92" width="30" height="28" rx="2" fill="#cde6eb" stroke="#062226" stroke-width="2.5"/>
+          <rect x="240" y="92" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="276" y="92" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="312" y="92" width="52" height="28" rx="2" fill="#1b4f5c" stroke="#062226" stroke-width="2.5"/>
+          <!-- Row 3 -->
+          <rect x="-18" y="128" width="54" height="28" rx="2" fill="#16424d" stroke="#062226" stroke-width="2.5"/>
+          <rect x="42" y="128" width="30" height="28" rx="2" fill="#cde6eb" stroke="#062226" stroke-width="2.5"/>
+          <rect x="78" y="128" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="114" y="128" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="150" y="128" width="30" height="28" rx="2" fill="#cde6eb" stroke="#062226" stroke-width="2.5"/>
+          <rect x="186" y="128" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="222" y="128" width="30" height="28" rx="2" fill="#ebf7f8" stroke="#062226" stroke-width="2.5"/>
+          <rect x="258" y="128" width="66" height="28" rx="2" fill="#6fe6f2" stroke="#062226" stroke-width="2.5"/>
+          <text x="291" y="146" text-anchor="middle" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#062226">ENTER</text>
+          <rect x="330" y="128" width="32" height="28" rx="2" fill="#16424d" stroke="#062226" stroke-width="2.5"/>
+          <!-- Row 4 spacebar -->
+          <rect x="64" y="164" width="174" height="30" rx="2" fill="#e6f5f7" stroke="#062226" stroke-width="2.5"/>
+          <rect x="6" y="164" width="52" height="30" rx="2" fill="#1d5663" stroke="#062226" stroke-width="2.5"/>
+          <rect x="244" y="164" width="44" height="30" rx="2" fill="#1d5663" stroke="#062226" stroke-width="2.5"/>
+        </g>
+        <!-- Dry brush teal accents -->
+        <path d="M10 38 L78 24" stroke="#85eef7" stroke-width="3" opacity="0.65"/>
+      </svg>`
+  },
+  {
+    id: 'VN-SMH-004',
+    name: 'Lumina Ambient Desk Lamp',
+    titleHtml: 'Lumina <span class="mixed-accent">Ambient</span> Desk Lamp',
+    category: 'Smart Home',
+    price: 129.00,
+    oldPrice: 149.00,
+    rating: 4.7,
+    reviews: 164,
+    stock: 19,
+    desc: 'Asymmetric LED architect light, circadian schedule, Matter.',
+    theme: 'bay-slateice',
+    art: `
+      <svg viewBox="0 0 360 356" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Geometric painted frost light cone (sharp flat planes, zero muddy glow!) -->
+        <polygon points="122,82 372,118 372,262 60,256" fill="#e8f7fc" opacity="0.72"/>
+        <polygon points="154,88 372,138 372,226 112,248" fill="#7be6f5" opacity="0.34"/>
+        <!-- Hand-painted ray lines -->
+        <path d="M148 96 L354 156 M136 106 L300 226 M118 112 L196 246" stroke="#ffffff" stroke-width="2.2" opacity="0.58"/>
+        <!-- Lower cantilever arm sweeping from bottom-left -->
+        <path d="M-24 252 L84 118 L108 134 L8 268 Z" fill="#0d2538"/>
+        <path d="M-32 246 L76 112 L100 128 L-2 262 Z" fill="#183f5e" stroke="#081a29" stroke-width="3.5"/>
+        <!-- Elbow hinge joint -->
+        <circle cx="88" cy="120" r="24" fill="#081a29"/>
+        <circle cx="84" cy="116" r="20" fill="#74e3f2" stroke="#091f30" stroke-width="3.5"/>
+        <circle cx="84" cy="116" r="7" fill="#0d2c42"/>
+        <!-- Upper horizontal semaphore arm -->
+        <path d="M84 102 L268 42 L276 62 L92 122 Z" fill="#0f2d45" stroke="#081a29" stroke-width="3.5"/>
+        <path d="M104 104 L244 58 L248 64 L108 110 Z" fill="#b7deed"/>
+        <!-- HUGE cropped asymmetric LED bar head -->
+        <path d="M150 64 L366 94 L356 124 L138 90 Z" fill="#061824"/>
+        <path d="M146 56 L364 86 L354 116 L134 82 Z" fill="#1d5173" stroke="#071b2b" stroke-width="4"/>
+        <path d="M146 78 L352 108 L348 119 L142 89 Z" fill="#effbfd" stroke="#0a263a" stroke-width="2"/>
+        <!-- Tension spring painted detail -->
+        <path d="M36 206 L64 172" stroke="#7fe8f5" stroke-width="4" stroke-dasharray="6 4"/>
+      </svg>`
+  },
+  {
+    id: 'VN-AUD-005',
+    name: 'Pulse Pro Earbuds',
+    titleHtml: 'Pulse <span class="mixed-accent">Pro</span> Earbuds',
+    category: 'Audio',
+    price: 219.00,
+    oldPrice: null,
+    rating: 4.6,
+    reviews: 304,
+    stock: 42,
+    desc: 'Lossless wireless earbuds, transparency mode, Qi2 case.',
+    theme: 'bay-midnight',
+    art: `
+      <svg viewBox="0 0 360 356" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Hand-painted sound arc rings radiating across top -->
+        <path d="M150 -8 A112 112 0 0 1 356 104" fill="none" stroke="#6ce3f2" stroke-width="3" opacity="0.45" stroke-dasharray="22 10"/>
+        <path d="M180 -6 A84 84 0 0 1 334 96" fill="none" stroke="#9cd9ea" stroke-width="2.5" opacity="0.5"/>
+        <!-- Oversized Qi2 charging case cropped off bottom-left -->
+        <rect x="-18" y="114" width="218" height="170" rx="52" fill="#07121c"/>
+        <rect x="-26" y="106" width="218" height="170" rx="52" fill="#224461" stroke="#06121d" stroke-width="4.5"/>
+        <rect x="-14" y="118" width="194" height="58" rx="28" fill="#102538" stroke="#68d9eb" stroke-width="2.5"/>
+        <!-- Case Qi2 LED indicator slash -->
+        <rect x="64" y="188" width="44" height="8" rx="2" fill="#6ce3f2"/>
+        <!-- Huge Left Stem Earbud rising boldly out of frame -->
+        <g transform="rotate(-18 206 112)">
+          <path d="M186 72 L218 72 L214 236 L190 236 Z" fill="#06131f"/>
+          <path d="M180 66 L212 66 L208 232 L184 232 Z" fill="#d9eef5" stroke="#081a29" stroke-width="4"/>
+          <ellipse cx="182" cy="82" rx="46" ry="38" fill="#eef8fc" stroke="#081a29" stroke-width="4.5"/>
+          <ellipse cx="152" cy="84" rx="20" ry="26" fill="#0d2940" stroke="#6ce3f2" stroke-width="3"/>
+          <!-- Painted acoustic vent slash -->
+          <rect x="190" y="120" width="8" height="36" fill="#103652"/>
+          <rect x="190" y="168" width="8" height="12" fill="#6ce3f2"/>
+        </g>
+        <!-- Huge Right Earbud peeking & cropped off top-right -->
+        <g transform="rotate(14 318 78)">
+          <path d="M294 56 L326 56 L322 212 L298 212 Z" fill="#bddde8" stroke="#071826" stroke-width="4"/>
+          <ellipse cx="326" cy="68" rx="48" ry="38" fill="#7be6f5" stroke="#071826" stroke-width="4.5"/>
+          <ellipse cx="352" cy="72" rx="20" ry="26" fill="#0b2336"/>
+          <rect x="304" y="106" width="9" height="40" fill="#0f334d"/>
+        </g>
+      </svg>`
+  },
+  {
+    id: 'VN-WKS-006',
+    name: 'Vectra Precision Ergonomic Mouse',
+    titleHtml: 'Vectra <span class="mixed-accent">Ergonomic</span> Mouse',
+    category: 'Workspace',
+    price: 119.00,
+    oldPrice: null,
+    rating: 4.8,
+    reviews: 247,
+    stock: 37,
+    desc: 'Electromagnetic MagScroll wheel, 26K DPI, quiet optical clicks.',
+    theme: 'bay-glacier',
+    art: `
+      <svg viewBox="0 0 360 356" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Bold angled cold tracking lines -->
+        <path d="M-10 184 L370 184" stroke="#0f5663" stroke-width="2" stroke-dasharray="14 8" opacity="0.35"/>
+        <path d="M-10 92 L370 92" stroke="#0f5663" stroke-width="2" stroke-dasharray="6 10" opacity="0.3"/>
+        <path d="M180 -10 L180 260" stroke="#0f5663" stroke-width="2" stroke-dasharray="10 8" opacity="0.28"/>
+        <!-- Crosshair DPI stencil -->
+        <circle cx="90" cy="86" r="24" fill="none" stroke="#0b4e59" stroke-width="3"/>
+        <path d="M58 86 L122 86 M90 54 L90 118" stroke="#0b4e59" stroke-width="2.5"/>
+        <!-- Huge sculpted mouse silhouette cropped diagonally off right/bottom -->
+        <g transform="rotate(-17 216 146)">
+          <!-- Offset paint shadow -->
+          <path d="M130 228 C116 112, 148 16, 232 10 C316 6, 356 96, 352 214 L344 274 L140 278 Z" fill="#072c33" opacity="0.35"/>
+          <!-- Main sculpted ergonomic shell -->
+          <path d="M118 220 C102 104, 136 8, 224 2 C310 -2, 352 88, 348 206 L338 268 L130 272 Z" fill="#0f3d47" stroke="#062229" stroke-width="5"/>
+          <!-- Sculpted top left/right split buttons -->
+          <path d="M128 118 C134 46, 174 10, 222 8 L224 126 L126 132 Z" fill="#ebf8fa" stroke="#062229" stroke-width="3.5"/>
+          <path d="M232 8 C288 12, 326 48, 336 118 L234 126 Z" fill="#82e1eb" stroke="#062229" stroke-width="3.5"/>
+          <!-- Bold MagScroll electromagnetic wheel -->
+          <rect x="208" y="34" width="38" height="70" rx="14" fill="#0b313b" stroke="#062229" stroke-width="4"/>
+          <path d="M214 48 L240 48 M214 60 L240 60 M214 72 L240 72 M214 84 L240 84" stroke="#7ff0f7" stroke-width="3.5"/>
+          <!-- Ergonomic thumb ridge accent -->
+          <path d="M122 146 C158 148, 176 196, 174 260 L132 260 Z" fill="#1b6773" stroke="#062229" stroke-width="3"/>
+          <path d="M234 136 L256 150 L254 220" fill="none" stroke="#85eef7" stroke-width="4"/>
+        </g>
+      </svg>`
+  },
+  {
+    id: 'VN-SMH-007',
+    name: 'Nimbus Spatial Smart Speaker',
+    titleHtml: 'Nimbus <span class="mixed-accent">Spatial</span> Smart Speaker',
+    category: 'Smart Home',
+    price: 279.00,
+    oldPrice: 319.00,
+    rating: 4.7,
+    reviews: 141,
+    stock: 11,
+    desc: '360-degree room-calibrating speaker, woven fabric, UWB handoff.',
+    theme: 'bay-steelblue',
+    art: `
+      <svg viewBox="0 0 360 356" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Expanding painted 360-degree acoustic waves -->
+        <ellipse cx="184" cy="96" rx="158" ry="62" fill="none" stroke="#7fe8f7" stroke-width="3" opacity="0.34" stroke-dasharray="28 12"/>
+        <ellipse cx="184" cy="96" rx="126" ry="48" fill="none" stroke="#ccecf5" stroke-width="2.5" opacity="0.45"/>
+        <!-- Towering cropped speaker cylinder shadow -->
+        <path d="M88 -12 L298 -12 L286 244 L76 244 Z" fill="#091f30" opacity="0.58"/>
+        <!-- Main woven-fabric cylinder body -->
+        <path d="M76 -18 L286 -18 L276 238 L66 238 Z" fill="#c3dfeb" stroke="#081e2e" stroke-width="4.5"/>
+        <!-- Hand-drawn varied woven fabric cross-hatch marks -->
+        <path d="M82 64 L274 52 M78 88 L278 78 M76 116 L276 104 M74 142 L274 134 M72 170 L272 162 M72 198 L274 190" stroke="#184a6b" stroke-width="3.2" opacity="0.55"/>
+        <path d="M104 40 L92 228 M136 44 L126 232 M168 46 L160 232 M200 44 L194 232 M234 40 L226 232 M264 36 L256 228" stroke="#0e334d" stroke-width="2.8" opacity="0.42"/>
+        <!-- Secondary dry-brush frost sheen vertical stripe -->
+        <path d="M106 38 L142 44 L132 232 L96 228 Z" fill="#eff9fc" opacity="0.35"/>
+        <!-- Top brushed aluminum collar + glowing cold UWB ring -->
+        <ellipse cx="181" cy="24" rx="108" ry="38" fill="#0c263b" stroke="#081c2b" stroke-width="4.5"/>
+        <ellipse cx="181" cy="20" rx="90" ry="28" fill="#184769" stroke="#7feaf7" stroke-width="4"/>
+        <ellipse cx="181" cy="20" rx="54" ry="16" fill="#091d2e" stroke="#e4f6fa" stroke-width="2"/>
+        <circle cx="181" cy="20" r="6" fill="#7feaf7"/>
+      </svg>`
+  },
+  {
+    id: 'VN-ACC-008',
+    name: 'Atlas Mag-Latch Laptop Sleeve',
+    titleHtml: 'Atlas <span class="mixed-accent">Mag-Latch</span> Laptop Sleeve',
+    category: 'Accessories',
+    price: 79.00,
+    oldPrice: null,
+    rating: 4.8,
+    reviews: 193,
+    stock: 56,
+    desc: 'Weather-resistant Cordura sleeve, magnetic closure, 14"-16".',
+    theme: 'bay-graphite',
+    art: `
+      <svg viewBox="0 0 360 356" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Corner-to-corner colossal Cordura folio sleeve -->
+        <g transform="rotate(-12 180 120)">
+          <rect x="-38" y="8" width="440" height="230" rx="12" fill="#08131c"/>
+          <rect x="-46" y="0" width="440" height="230" rx="12" fill="#325066" stroke="#081621" stroke-width="5"/>
+          <!-- Cordura diagonal brushed texture lines -->
+          <path d="M-40 20 L380 20 M-40 42 L380 42 M-40 64 L380 64 M-40 168 L380 168 M-40 190 L380 190" stroke="#162938" stroke-width="3" opacity="0.55"/>
+          <!-- Angled envelope flap -->
+          <path d="M-46 0 L394 0 L394 114 L176 168 L-46 114 Z" fill="#172c3d" stroke="#071520" stroke-width="4.5"/>
+          <!-- Painted edge stitching ticks -->
+          <path d="M-24 108 L174 156 L372 108" fill="none" stroke="#7fe8f7" stroke-width="2.5" stroke-dasharray="9 6"/>
+          <!-- Sleek architectural magnetic latch strap & brushed titanium clasp -->
+          <path d="M126 116 L204 116 L204 186 C204 196, 196 202, 184 202 L146 202 C134 202, 126 196, 126 186 Z" fill="#071622" opacity="0.55"/>
+          <path d="M120 0 L198 0 L198 176 C198 186, 190 192, 178 192 L140 192 C128 192, 120 186, 120 176 Z" fill="#213c52" stroke="#071520" stroke-width="4"/>
+          <!-- Brushed titanium magnetic clasp bar (horizontal industrial buckle) -->
+          <rect x="110" y="132" width="98" height="36" rx="4" fill="#071622"/>
+          <rect x="104" y="126" width="98" height="36" rx="4" fill="#cce4ee" stroke="#071622" stroke-width="3.5"/>
+          <rect x="112" y="133" width="82" height="10" rx="1" fill="#0f2f47"/>
+          <rect x="112" y="146" width="82" height="9" rx="1" fill="#6de3f2"/>
+          <line x1="153" y1="126" x2="153" y2="162" stroke="#091d2e" stroke-width="2.5"/>
+          <!-- Side grip notches on titanium latch -->
+          <path d="M118 138 L128 138 M178 138 L188 138" stroke="#7fe8f7" stroke-width="2"/>
+          <!-- Diagonal corner stitched pocket -->
+          <path d="M240 230 L394 128 L394 230 Z" fill="#20384c" stroke="#071520" stroke-width="3.5"/>
+          <path d="M254 226 L388 138" fill="none" stroke="#85e9f7" stroke-width="2" stroke-dasharray="7 5"/>
+          <!-- Weather-proof corner badge plate -->
+          <rect x="24" y="36" width="76" height="26" fill="#0f2536" stroke="#74e3f2" stroke-width="2"/>
+          <text x="62" y="53" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#e6f7fa">14"-16"</text>
+        </g>
+      </svg>`
+  }
+];
+
+let state = {
+  cat: 'All',
+  search: '',
+  maxPrice: 9999,
+  inStockOnly: true,
+  sort: 'featured',
+  cart: [
+    { id: 'VN-AUD-001', qty: 1 },
+    { id: 'VN-WKS-003', qty: 1 }
+  ],
+  wishlist: new Set(['VN-WRB-002']),
+  alerts: [
+    'Elastic index synced · 8 SKUs live on Platform 04',
+    'Nimbus Spatial Speaker down to 11 units in stock',
+    'Cold-enamel price board updated for Track 04'
+  ]
+};
+
+const signWall = document.getElementById('signWall');
+const statusReadout = document.getElementById('statusReadout');
+const cartCountEl = document.getElementById('cartCount');
+const wishCountEl = document.getElementById('wishCount');
+const toastEl = document.getElementById('toastPlaque');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalBody = document.getElementById('modalBody');
+
+function fmtPrice(val) {
+  return '$' + val.toFixed(2);
+}
+
+let toastTimer;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+}
+
+function getFilteredProducts() {
+  let list = PRODUCTS.filter(p => {
+    if (state.cat !== 'All' && p.category !== state.cat) return false;
+    if (p.price > state.maxPrice) return false;
+    if (state.inStockOnly && p.stock <= 0) return false;
+    if (state.search.trim()) {
+      const q = state.search.toLowerCase();
+      const hay = `${p.name} ${p.id} ${p.category} ${p.desc}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (state.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+  else if (state.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+  else if (state.sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+  else if (state.sort === 'stock') list.sort((a, b) => b.stock - a.stock);
+
+  return list;
+}
+
+function renderProducts() {
+  const list = getFilteredProducts();
+  statusReadout.textContent = `SHOWING ${list.length} OF ${PRODUCTS.length} BAYS · ${state.cat.toUpperCase()}`;
+
+  if (!list.length) {
+    signWall.innerHTML = `
+      <div class="empty-state">
+        <h2>NO BAYS MATCH FILTER</h2>
+        <p style="font-family:var(--font-mono);font-size:13px;color:#9cd4e6;">Try clearing your search or choosing All categories.</p>
+        <button class="btn-enamel btn-buy" type="button" id="emptyReset">Reset Sort Board</button>
+      </div>`;
+    document.getElementById('emptyReset').addEventListener('click', resetFilters);
+    return;
+  }
+
+  signWall.innerHTML = list.map(p => {
+    const saved = state.wishlist.has(p.id);
+    const saveDiff = p.oldPrice ? `−$${Math.round(p.oldPrice - p.price)}` : '';
+    return `
+      <article class="sign-bay paint-grain ${p.theme}" data-id="${p.id}">
+        <span class="rivet tl"></span>
+        <span class="rivet tr"></span>
+        <div class="bay-art">${p.art}</div>
+        <div class="bay-top-bar">
+          <span class="bay-cat-tag">${p.category}</span>
+          <div class="bay-top-right">
+            ${saveDiff ? `<span class="sale-stamp">${saveDiff}</span>` : ''}
+            <button class="wish-btn ${saved ? 'saved' : ''}" type="button" data-wish="${p.id}" aria-label="Save ${p.name}">
+              <svg viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.4">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="bay-plaque">
+          <div class="plaque-meta">
+            <span>${p.id}</span>
+            <span class="plaque-rating"><span class="diamond">&#9670;</span>${p.rating.toFixed(1)} (${p.reviews})</span>
+            <span class="plaque-stock">${p.stock} in stock</span>
+          </div>
+          <h2 class="plaque-title" title="${p.name}">${p.titleHtml}</h2>
+          <p class="plaque-desc">${p.desc}</p>
+          <div class="plaque-foot">
+            <div class="price-stack">
+              <span class="price-old">${p.oldPrice ? fmtPrice(p.oldPrice) : ''}</span>
+              <span class="price-now">${fmtPrice(p.price)}</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-enamel btn-details" type="button" data-details="${p.id}">Details</button>
+              <button class="btn-enamel btn-buy" type="button" data-buy="${p.id}">Buy Now</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function updateCounts() {
+  const totalQty = state.cart.reduce((s, item) => s + item.qty, 0);
+  cartCountEl.textContent = totalQty;
+  wishCountEl.textContent = state.wishlist.size;
+}
+
+function openModal(html) {
+  modalBody.innerHTML = html;
+  modalOverlay.classList.add('open');
+}
+
+function closeModal() {
+  modalOverlay.classList.remove('open');
+}
+
+function resetFilters() {
+  state.cat = 'All';
+  state.search = '';
+  state.maxPrice = 9999;
+  state.inStockOnly = true;
+  state.sort = 'featured';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('priceFilter').value = '9999';
+  document.getElementById('stockOnly').checked = true;
+  document.getElementById('sortSelect').value = 'featured';
+  document.querySelectorAll('.cat-plaque').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === 'All');
+  });
+  renderProducts();
+}
+
+function addToCart(id) {
+  const existing = state.cart.find(x => x.id === id);
+  if (existing) existing.qty += 1;
+  else state.cart.push({ id, qty: 1 });
+  updateCounts();
+  const prod = PRODUCTS.find(p => p.id === id);
+  showToast(`ADDED: ${prod.name.toUpperCase()}`);
+}
+
+/* Events */
+document.getElementById('categoryStrip').addEventListener('click', e => {
+  const btn = e.target.closest('.cat-plaque');
+  if (!btn) return;
+  state.cat = btn.dataset.cat;
+  document.querySelectorAll('.cat-plaque').forEach(b => b.classList.toggle('active', b === btn));
+  renderProducts();
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  renderProducts();
+});
+
+document.getElementById('priceFilter').addEventListener('change', e => {
+  state.maxPrice = Number(e.target.value);
+  renderProducts();
+});
+
+document.getElementById('stockOnly').addEventListener('change', e => {
+  state.inStockOnly = e.target.checked;
+  renderProducts();
+});
+
+document.getElementById('sortSelect').addEventListener('change', e => {
+  state.sort = e.target.value;
+  renderProducts();
+});
+
+document.getElementById('brandReset').addEventListener('click', resetFilters);
+
+signWall.addEventListener('click', e => {
+  const wishBtn = e.target.closest('[data-wish]');
+  if (wishBtn) {
+    const id = wishBtn.dataset.wish;
+    if (state.wishlist.has(id)) {
+      state.wishlist.delete(id);
+      showToast('REMOVED FROM SAVED');
+    } else {
+      state.wishlist.add(id);
+      showToast('SAVED TO PLATFORM LIST');
+    }
+    updateCounts();
+    renderProducts();
+    return;
+  }
+
+  const buyBtn = e.target.closest('[data-buy]');
+  if (buyBtn) {
+    addToCart(buyBtn.dataset.buy);
+    return;
+  }
+
+  const detBtn = e.target.closest('[data-details]');
+  if (detBtn) {
+    const p = PRODUCTS.find(x => x.id === detBtn.dataset.details);
+    openModal(`
+      <h3>${p.name}</h3>
+      <div class="modal-meta-row">
+        <span>${p.id}</span>
+        <span>${p.category.toUpperCase()}</span>
+        <span>&#9670; ${p.rating.toFixed(1)} (${p.reviews} reviews)</span>
+        <span>${p.stock} IN STOCK</span>
+      </div>
+      <div style="height:170px;overflow:hidden;border:2px solid #4c9eb5;margin-bottom:12px;background:#0f2a3e;">
+        ${p.art}
+      </div>
+      <p style="font-size:14px;line-height:1.45;color:var(--modal-muted);margin-bottom:14px;">${p.desc}</p>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          ${p.oldPrice ? `<div style="font-family:var(--font-mono);font-size:12px;text-decoration:line-through;color:var(--modal-muted);">${fmtPrice(p.oldPrice)}</div>` : ''}
+          <div style="font-family:var(--font-mono);font-size:26px;font-weight:700;">${fmtPrice(p.price)}</div>
+        </div>
+        <button class="btn-enamel btn-buy" style="height:36px;padding:0 16px;font-size:16px;" type="button" onclick="addToCart('${p.id}');closeModal();">Add to Cart</button>
+      </div>
+    `);
+  }
+});
+
+document.getElementById('openCart').addEventListener('click', () => {
+  const rows = state.cart.map(item => {
+    const p = PRODUCTS.find(x => x.id === item.id);
+    return `
+      <div class="drawer-row">
+        <div>
+          <strong>${p.name}</strong><br>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--modal-muted);">${p.id} · Qty ${item.qty}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-family:var(--font-mono);font-weight:700;">${fmtPrice(p.price * item.qty)}</span>
+          <button class="drawer-remove" data-rm-cart="${p.id}" type="button">RM</button>
+        </div>
+      </div>`;
+  }).join('');
+  const total = state.cart.reduce((sum, item) => {
+    const p = PRODUCTS.find(x => x.id === item.id);
+    return sum + p.price * item.qty;
+  }, 0);
+  openModal(`
+    <h3>Dispatch Cart</h3>
+    <div class="drawer-list">${rows || '<p style="color:var(--modal-muted);font-family:var(--font-mono);font-size:12px;">Cart is empty.</p>'}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #2e6782;padding-top:12px;">
+      <span style="font-family:var(--font-mono);font-size:18px;font-weight:700;">TOTAL ${fmtPrice(total)}</span>
+      <button class="btn-enamel btn-buy" style="height:34px;padding:0 14px;" type="button" onclick="showToast('ORDER QUEUED FOR DISPATCH');closeModal();">Checkout</button>
+    </div>
+  `);
+  modalBody.querySelectorAll('[data-rm-cart]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.cart = state.cart.filter(x => x.id !== btn.dataset.rmCart);
+      updateCounts();
+      document.getElementById('openCart').click();
+    });
+  });
+});
+
+document.getElementById('openWishlist').addEventListener('click', () => {
+  const rows = [...state.wishlist].map(id => {
+    const p = PRODUCTS.find(x => x.id === id);
+    return `
+      <div class="drawer-row">
+        <div>
+          <strong>${p.name}</strong><br>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--modal-muted);">${p.id} · ${fmtPrice(p.price)}</span>
+        </div>
+        <button class="btn-enamel btn-buy" type="button" onclick="addToCart('${p.id}');closeModal();">Buy</button>
+      </div>`;
+  }).join('');
+  openModal(`
+    <h3>Saved Gear</h3>
+    <div class="drawer-list">${rows || '<p style="color:var(--modal-muted);font-family:var(--font-mono);font-size:12px;">No saved items yet.</p>'}</div>
+  `);
+});
+
+document.getElementById('openAlerts').addEventListener('click', () => {
+  openModal(`
+    <h3>Station Dispatch Log</h3>
+    <div class="drawer-list">
+      ${state.alerts.map(a => `<div class="drawer-row"><span style="font-family:var(--font-mono);font-size:12px;">&#9670; ${a}</span></div>`).join('')}
+    </div>
+  `);
+});
+
+document.getElementById('reindexBtn').addEventListener('click', function () {
+  const btn = this;
+  const dot = document.getElementById('dotEs');
+  btn.disabled = true;
+  btn.textContent = 'Syncing...';
+  dot.classList.add('syncing');
+  setTimeout(() => {
+    dot.classList.remove('syncing');
+    btn.disabled = false;
+    btn.textContent = 'Reindex';
+    state.alerts.unshift('Elastic reindex complete · 8/8 documents fresh');
+    showToast('ELASTIC REINDEXED · 8/8 LIVE');
+  }, 950);
+});
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  root.setAttribute('data-theme', next);
+  document.getElementById('themeLabel').textContent = next === 'light' ? 'Night' : 'Day';
+  showToast(next === 'dark' ? 'NIGHT PLATFORM ENAMEL' : 'DAY FROST ENAMEL');
+});
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', e => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+updateCounts();
+renderProducts();
+</script>
+</body>
+</html>

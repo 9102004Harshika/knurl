@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Checkout &amp; Order Confirmation — VersionNext Commerce</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#4F46E5",
+            "background-light": "#f6f6f8",
+            "background-dark": "#121121",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Public Sans', sans-serif;
+      background-color: #FAFAFA;
+      color: #0F172A;
+    }
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+<!-- TopNavBar -->
+<header class="sticky top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+<div class="flex items-center gap-6">
+<a class="text-xl font-bold font-display text-slate-900 tracking-tight flex items-center gap-2" href="#">
+<span class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-sm font-extrabold">VN</span>
+<span>VersionNext Commerce</span>
+</a>
+<div class="hidden md:flex items-center relative w-64">
+<span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 pointer-events-none">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 text-sm bg-background-light border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Search catalog, SKUs..." type="text"/>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-all duration-200" href="#">Shop</a>
+<a class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-all duration-200" href="#">Orders</a>
+<a class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-all duration-200" href="#">Push Console</a>
+</nav>
+<div class="flex items-center gap-1.5">
+<button aria-label="Notifications" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95 relative" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2 right-2"></span>
+</button>
+<button aria-label="Dark mode" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">dark_mode</span>
+</button>
+<button aria-label="Favorites" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+<button aria-label="Shopping cart" class="p-2 rounded-lg text-primary bg-primary/10 hover:bg-primary/15 transition-all duration-200 active:scale-95 relative" type="button">
+<span class="material-symbols-outlined text-xl">shopping_cart</span>
+<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center tabular-nums" id="nav-cart-count">2</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10">
+<!-- Page Header -->
+<div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<h1 class="text-2xl font-bold font-display text-slate-900 tracking-tight">Checkout &amp; Order Confirmation</h1>
+<p class="text-sm text-slate-500 mt-1">Complete your shipping details and preview real-time notification dispatch.</p>
+</div>
+<div class="flex items-center gap-2 text-xs font-medium">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+          Live DB
+        </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          FCM Mock
+        </span>
+</div>
+</div>
+<!-- Two-Panel Balanced Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Panel: Customer Checkout Card -->
+<section class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm">
+<!-- Step Progress Indicator -->
+<div class="flex items-center gap-4 pb-6 mb-6 border-b border-slate-100">
+<div class="flex items-center gap-2.5" id="step-1-badge">
+<span class="w-7 h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center tabular-nums">1</span>
+<span class="text-sm font-semibold text-primary">1 Details</span>
+</div>
+<div class="flex-1 h-px bg-slate-200"></div>
+<div class="flex items-center gap-2.5 opacity-60" id="step-2-badge">
+<span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center tabular-nums">2</span>
+<span class="text-sm font-medium text-slate-600">2 Confirm</span>
+</div>
+</div>
+<!-- Web Browser Notification Permission Opt-in Banner -->
+<div class="mb-7 rounded-lg bg-primary/5 border border-primary/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-xl">notifications</span>
+</div>
+<div>
+<h2 class="text-sm font-semibold text-slate-900">Real-time Order &amp; Dispatch Alerts</h2>
+<p class="text-xs text-slate-600 mt-0.5" id="notif-status-note">
+                Enable browser notifications to receive instant order confirmation. If denied or unsupported, fallback receipts remain available.
+              </p>
+</div>
+</div>
+<button class="shrink-0 px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all active:scale-95 shadow-sm" id="enable-alerts-btn" type="button">
+            Enable Alerts
+          </button>
+</div>
+<!-- Validated Form Fields -->
+<form class="space-y-5" id="checkout-form" novalidate="">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="full-name">Full Name</label>
+<input class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" id="full-name" placeholder="Elena Vance" required="" type="text" value="Elena Vance"/>
+</div>
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="email">Email</label>
+<input class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" id="email" placeholder="you@example.com" required="" type="email" value="elena.vance@versionnext.dev"/>
+</div>
+</div>
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="phone">Phone</label>
+<input class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all tabular-nums" id="phone" placeholder="+1 (555) 000-0000" required="" type="tel" value="+1 (415) 890-4321"/>
+</div>
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="address">Shipping Address</label>
+<input class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" id="address" placeholder="Street address, apartment, suite" required="" type="text" value="742 Evergreen Terrace, Suite 4B"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="city">City</label>
+<input class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" id="city" placeholder="San Francisco" required="" type="text" value="San Francisco"/>
+</div>
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="postal-code">Postal Code</label>
+<input class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all tabular-nums" id="postal-code" placeholder="94107" required="" type="text" value="94107"/>
+</div>
+</div>
+<div class="pt-2">
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="payment-note">Payment Note</label>
+<div class="relative">
+<input class="w-full px-3.5 py-2.5 text-sm bg-background-light border border-slate-200 rounded-lg text-slate-600 font-medium cursor-not-allowed" id="payment-note" readonly="" type="text" value="Demo checkout — no charge"/>
+<span class="material-symbols-outlined text-slate-400 text-lg absolute right-3 top-2.5">lock</span>
+</div>
+</div>
+</form>
+</section>
+<!-- Right Panel: Stacked Cards -->
+<aside class="lg:col-span-5 space-y-6">
+<!-- Card 1: Live Order Summary -->
+<div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+<div class="flex items-center justify-between mb-5">
+<h2 class="text-base font-bold font-display text-slate-900">Live Order Summary</h2>
+<span class="text-xs font-medium text-slate-500 tabular-nums"><span id="summary-item-count">2</span> items</span>
+</div>
+<!-- Product Items -->
+<div class="space-y-4 pb-5 border-b border-slate-100">
+<!-- Item 1 -->
+<div class="flex items-center gap-4" data-price="349.00">
+<img class="w-16 h-16 rounded-lg object-cover border border-slate-200 bg-background-light shrink-0" data-alt="Minimalist studio product photography of matte black Aether ANC Studio Headphones resting on a clean white architectural pedestal. Soft diffused daylight creates subtle shadows against a crisp light-mode background. Subtle metallic indigo accents highlight the earcup hinges, matching a modern high-craft e-commerce aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAN3slKESUPuWinTqsND5usHVO0lPEztNShUfeHjp5lw8FxVfR05e3XVVMb0k05d5WRf8qnY_dlyBteAymT1uowlobgSJquujP5f4W3xxxlJw02EKKMVE2nzkd_gJ4rHSp36DbNws3twMUpxh8sa_sz3sdiBL3cX5Fq8bo7EFF8--wm0XD4zswbyYLYSKmkOIxto44JEWzTR-czGG4BnmX1vT637BpoCm4uSiuZWCLDj3Zrwy0xwAk0Yk1_Vw8"/>
+<div class="flex-1 min-w-0">
+<h3 class="text-sm font-semibold text-slate-900 truncate">Aether ANC Studio Headphones</h3>
+<p class="text-xs text-slate-500 mt-0.5">Matte Obsidian • Wireless</p>
+<div class="flex items-center gap-2 mt-2">
+<button class="qty-dec w-6 h-6 rounded border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 text-xs font-bold" type="button">-</button>
+<span class="qty-val text-xs font-semibold text-slate-900 w-5 text-center tabular-nums">1</span>
+<button class="qty-inc w-6 h-6 rounded border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 text-xs font-bold" type="button">+</button>
+</div>
+</div>
+<div class="text-sm font-semibold text-slate-900 tabular-nums item-total">$349.00</div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center gap-4" data-price="590.00">
+<img class="w-16 h-16 rounded-lg object-cover border border-slate-200 bg-background-light shrink-0" data-alt="Clean editorial product photograph of a brushed Chronos Titanium Watch with a slate-gray dial and subtle indigo second hand, displayed on a crisp white surface. High-key studio lighting emphasizes the precision bezel and minimalist lugs, evoking a modern developer-friendly luxury e-commerce aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3fPew3WHVoM3oew_j8Wc-QqNxev1-fUhNS3QpuHBbIh_PrFS9tw25kbZon-U4EymlpOuKWcxA91BE7rZJxtQP-uxW3puPd0KDU0umKwX4d_pZEgXtJHjaYumq9Tqd8R9q3dvR3ZpblUwYf8AQYb1LSQeGGbT5BkA_ULuVre4UGS_8AeY-XoOlehkJKnsFQFBVKS4LLoEUVGjBJx30Lw1LtKcDkebFmvFAW9d0D4VOZyDR8t0xzZiOJvRRhBw"/>
+<div class="flex-1 min-w-0">
+<h3 class="text-sm font-semibold text-slate-900 truncate">Chronos Titanium Watch</h3>
+<p class="text-xs text-slate-500 mt-0.5">Grade 5 Titanium • 40mm</p>
+<div class="flex items-center gap-2 mt-2">
+<button class="qty-dec w-6 h-6 rounded border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 text-xs font-bold" type="button">-</button>
+<span class="qty-val text-xs font-semibold text-slate-900 w-5 text-center tabular-nums">1</span>
+<button class="qty-inc w-6 h-6 rounded border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 text-xs font-bold" type="button">+</button>
+</div>
+</div>
+<div class="text-sm font-semibold text-slate-900 tabular-nums item-total">$590.00</div>
+</div>
+</div>
+<!-- Totals -->
+<div class="py-4 space-y-2.5 text-sm border-b border-slate-100">
+<div class="flex items-center justify-between text-slate-600">
+<span>Subtotal</span>
+<span class="font-medium text-slate-900 tabular-nums" id="summary-subtotal">$939.00</span>
+</div>
+<div class="flex items-center justify-between text-slate-600">
+<span>Estimated Tax (8.5%)</span>
+<span class="font-medium text-slate-900 tabular-nums" id="summary-tax">$79.82</span>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-slate-100">
+<span class="font-bold text-slate-900">Total</span>
+<span class="text-lg font-extrabold text-slate-900 tabular-nums" id="summary-total">$1,018.82</span>
+</div>
+</div>
+<button class="mt-5 w-full py-3 px-4 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-all active:scale-95 shadow-sm flex items-center justify-center gap-2" id="place-order-btn" type="button">
+<span>Place Order</span>
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</div>
+<!-- Card 2: Order Confirmation Receipt Preview State -->
+<div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm" id="receipt-card">
+<div class="flex items-start justify-between gap-4 mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-green-50 border border-green-200 text-green-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<h2 class="text-base font-bold font-display text-slate-900">Order Confirmation Receipt</h2>
+<p class="text-xs text-slate-500">Preview state • Ready for dispatch</p>
+</div>
+</div>
+</div>
+<!-- Order ID -->
+<div class="mb-4 p-3 rounded-lg bg-background-light border border-slate-200 flex items-center justify-between">
+<span class="text-xs font-medium text-slate-500">Order ID</span>
+<span class="text-xs font-semibold font-mono-tabular text-slate-900">ORD-20261219-4821</span>
+</div>
+<!-- Delivery & Push Dispatch Pills -->
+<div class="flex flex-wrap gap-2 mb-5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200">
+<span class="material-symbols-outlined text-sm">notifications_active</span>
+              Web Notification: Delivered
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+<span class="material-symbols-outlined text-sm">smartphone</span>
+              FCM Android/iOS: Mock
+            </span>
+</div>
+<!-- Actions -->
+<div class="grid grid-cols-2 gap-3">
+<button class="py-2.5 px-3 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-all active:scale-95 flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-base">download</span>
+              Download Receipt
+            </button>
+<button class="py-2.5 px-3 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-all active:scale-95 flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-base">receipt_long</span>
+              View Orders
+            </button>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-white border-t border-slate-200 mt-12">
+<div class="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="text-lg font-bold font-display text-slate-900">VersionNext Commerce</span>
+<span class="text-xs text-slate-500">© 2025 VersionNext Commerce. All rights reserved.</span>
+</div>
+<div class="flex flex-wrap items-center gap-6 text-sm text-slate-600">
+<a class="hover:text-slate-900 transition-colors duration-200" href="#">Shop</a>
+<a class="hover:text-slate-900 transition-colors duration-200" href="#">Orders</a>
+<a class="hover:text-slate-900 transition-colors duration-200" href="#">Push Console</a>
+<a class="hover:text-slate-900 transition-colors duration-200" href="#">Privacy</a>
+<a class="hover:text-slate-900 transition-colors duration-200" href="#">Terms</a>
+</div>
+</div>
+</footer>
+<script>
+    (function() {
+      const TAX_RATE = 0.085;
+
+      function formatCurrency(num) {
+        return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function updateTotals() {
+        const items = document.querySelectorAll('[data-price]');
+        let subtotal = 0;
+        let totalQty = 0;
+
+        items.forEach(item => {
+          const price = parseFloat(item.getAttribute('data-price'));
+          const qty = parseInt(item.querySelector('.qty-val').textContent, 10);
+          const lineTotal = price * qty;
+          item.querySelector('.item-total').textContent = formatCurrency(lineTotal);
+          subtotal += lineTotal;
+          totalQty += qty;
+        });
+
+        const tax = subtotal * TAX_RATE;
+        const total = subtotal + tax;
+
+        document.getElementById('summary-subtotal').textContent = formatCurrency(subtotal);
+        document.getElementById('summary-tax').textContent = formatCurrency(tax);
+        document.getElementById('summary-total').textContent = formatCurrency(total);
+        document.getElementById('summary-item-count').textContent = totalQty;
+        document.getElementById('nav-cart-count').textContent = totalQty;
+      }
+
+      document.querySelectorAll('.qty-inc').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const valEl = btn.parentElement.querySelector('.qty-val');
+          valEl.textContent = parseInt(valEl.textContent, 10) + 1;
+          updateTotals();
+        });
+      });
+
+      document.querySelectorAll('.qty-dec').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const valEl = btn.parentElement.querySelector('.qty-val');
+          const current = parseInt(valEl.textContent, 10);
+          if (current > 1) {
+            valEl.textContent = current - 1;
+            updateTotals();
+          }
+        });
+      });
+
+      const enableAlertsBtn = document.getElementById('enable-alerts-btn');
+      const notifStatusNote = document.getElementById('notif-status-note');
+      enableAlertsBtn.addEventListener('click', () => {
+        if (!('Notification' in window)) {
+          notifStatusNote.textContent = 'Browser notifications are not supported in this environment. Fallback receipts remain active.';
+          enableAlertsBtn.textContent = 'Unsupported';
+          enableAlertsBtn.disabled = true;
+          return;
+        }
+        Notification.requestPermission().then(permission => {
+          if (permission === 'granted') {
+            notifStatusNote.textContent = 'Browser notifications enabled! You will receive live order & dispatch alerts.';
+            enableAlertsBtn.textContent = 'Alerts Enabled';
+          } else {
+            notifStatusNote.textContent = 'Notification permission denied. You can still view live status in the receipt card.';
+            enableAlertsBtn.textContent = 'Permission Denied';
+          }
+        });
+      });
+
+      const placeOrderBtn = document.getElementById('place-order-btn');
+      const receiptCard = document.getElementById('receipt-card');
+      const step2Badge = document.getElementById('step-2-badge');
+
+      placeOrderBtn.addEventListener('click', () => {
+        step2Badge.classList.remove('opacity-60');
+        step2Badge.querySelector('span:first-child').classList.remove('bg-slate-100', 'text-slate-600');
+        step2Badge.querySelector('span:first-child').classList.add('bg-primary', 'text-white');
+        step2Badge.querySelector('span:last-child').classList.add('text-primary', 'font-semibold');
+        receiptCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        receiptCard.classList.add('ring-2', 'ring-primary/30');
+        setTimeout(() => receiptCard.classList.remove('ring-2', 'ring-primary/30'), 1500);
+      });
+    })();
+  </script>
+</body></html>

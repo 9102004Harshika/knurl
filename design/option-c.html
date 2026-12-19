@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Option C — 5 AM Pass | VersionNext Commerce Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #14171a;
+    --surface: #1a1f24;
+    --recess: #101316;
+    --ink: #eceae4;
+    --muted: #939ca6;
+    --rule: #2a313a;
+    --lamp: #e5a93c;
+    --lamp-hover: #f2bc57;
+    --lamp-ink: #161209;
+    --sage: #5fa881;
+    --ember: #d97742;
+    --err: #e57373;
+    --font-stack: "Archivo Black", system-ui, sans-serif;
+    --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  [data-theme="light"] {
+    --ground: #eef0ee;
+    --surface: #ffffff;
+    --recess: #e3e7e4;
+    --ink: #181c1f;
+    --muted: #566068;
+    --rule: #cdd3ce;
+    --lamp: #9a5608;
+    --lamp-hover: #7c4406;
+    --lamp-ink: #ffffff;
+    --sage: #246e48;
+    --ember: #b84a1b;
+    --err: #b3261e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--ground); color: var(--ink);
+    font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
+    transition: background-color 0.24s, color 0.24s;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Ink-Brush Loader */
+  #splash {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #14171a; color: #eceae4;
+    transition: opacity 0.48s ease, visibility 0.48s ease;
+  }
+  #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .brush-mark { width: 104px; height: 104px; }
+  .brush-path { stroke-dasharray: 290; stroke-dashoffset: 290; }
+  #splash.play .brush-path { animation: sweepBrush 0.85s cubic-bezier(.25,.8,.25,1) forwards; }
+  #splash.play .brush-mark { animation: growMark 1.15s ease forwards; }
+  .loader-words {
+    margin-top: 12px; font-family: var(--font-stack); font-size: 13px;
+    letter-spacing: 0.22em; text-transform: uppercase; color: #e5a93c;
+  }
+  .loader-sub { margin-top: 6px; font-family: var(--font-mono); font-size: 10px; color: #939ca6; letter-spacing: 0.14em; }
+  @keyframes sweepBrush { to { stroke-dashoffset: 0; } }
+  @keyframes growMark { 0% { transform: scale(0.92); opacity: 0.7; } 100% { transform: scale(1.06); opacity: 1; } }
+
+  .mini-pulse-ring {
+    width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--lamp);
+    animation: pulseRing 1.8s ease-out infinite; display: inline-block; flex-shrink: 0;
+  }
+  @keyframes pulseRing { 0% { transform: scale(0.75); opacity: 1; } 70% { transform: scale(1.25); opacity: 0.35; } 100% { transform: scale(0.75); opacity: 1; } }
+  .ticket-rail {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--ground); border-bottom: 1px solid var(--rule);
+    backdrop-filter: blur(8px);
+  }
+  .ticket-in {
+    max-width: 1480px; margin: 0 auto; padding: 0 28px;
+    min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .health-stream {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  }
+  .svc { display: inline-flex; align-items: center; gap: 6px; }
+  .svc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); }
+  .svc-dot.ember { background: var(--ember); }
+  .re-btn {
+    background: none; border: none; color: var(--lamp); font-family: var(--font-mono);
+    font-size: 11px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+    margin-left: 2px;
+  }
+  .re-btn:hover { color: var(--ink); }
+
+  .rail-right { display: flex; align-items: center; gap: 16px; }
+  .rail-links { display: flex; align-items: center; gap: 16px; font-size: 12px; }
+  .rail-links a { text-decoration: none; color: var(--muted); }
+  .rail-links a.active { color: var(--ink); font-weight: 600; }
+  .icon-row { display: flex; align-items: center; gap: 2px; }
+  .ico-btn {
+    position: relative; width: 38px; height: 38px; border: none; background: transparent;
+    color: var(--ink); display: grid; place-items: center; cursor: pointer; opacity: 0.82;
+  }
+  .ico-btn:hover { opacity: 1; color: var(--lamp); }
+  .ico-badge {
+    position: absolute; top: 4px; right: 3px; min-width: 15px; height: 15px; padding: 0 4px;
+    border-radius: 999px; background: var(--lamp); color: var(--lamp-ink);
+    font-family: var(--font-mono); font-size: 9px; font-weight: 700; line-height: 15px; text-align: center;
+  }
+
+  /* Asymmetric 2-Zone Layout */
+  .stage {
+    max-width: 1480px; margin: 0 auto; padding: 26px 28px 36px;
+    display: grid; grid-template-columns: 270px 1fr; gap: 40px; align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .stage { grid-template-columns: 1fr; gap: 28px; padding: 24px 20px 96px; }
+    .ticket-in { padding: 0 18px; }
+    .rail-links { display: none; }
+  }
+
+  /* Left Stacked Word Column */
+  .left-rail { position: sticky; top: 78px; display: flex; flex-direction: column; gap: 26px; }
+  @media (max-width: 1020px) { .left-rail { position: static; } }
+
+  .stacked-title {
+    font-family: var(--font-stack); font-size: clamp(42px, 5vw, 58px);
+    line-height: 0.88; letter-spacing: -0.03em; text-transform: uppercase; color: var(--ink);
+  }
+  .stacked-title span { display: block; }
+  .stacked-title .accent { color: var(--lamp); }
+  .pass-caption {
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    margin-top: 10px; letter-spacing: 0.04em;
+  }
+
+  /* Stark Bottom-Border Search */
+  .line-search { position: relative; }
+  .line-search input {
+    width: 100%; background: transparent; border: none; border-bottom: 2px solid var(--rule);
+    padding: 10px 32px 10px 0; font-size: 15px; outline: none; transition: border-color 0.2s;
+  }
+  .line-search input:focus { border-bottom-color: var(--lamp); }
+  .line-search input::placeholder { color: var(--muted); }
+  .line-clear {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; display: none;
+  }
+  .line-clear.visible { display: inline; }
+
+  /* Vertical Categories with Growing Ink Underline */
+  .cat-list { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  @media (max-width: 1020px) { .cat-list { flex-direction: row; flex-wrap: wrap; gap: 10px 18px; } }
+  .cat-link {
+    background: none; border: none; padding: 5px 0; cursor: pointer;
+    font-size: 14px; color: var(--muted); position: relative; font-weight: 500;
+    transition: color 0.16s;
+  }
+  .cat-link::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px;
+    background: var(--lamp); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1);
+    border-radius: 2px;
+  }
+  .cat-link:hover, .cat-link.active { color: var(--ink); }
+  .cat-link.active { font-weight: 700; }
+  .cat-link.active::after, .cat-link:hover::after { transform: scaleX(1); }
+
+  .rail-controls { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .clean-sel {
+    height: 38px; background: var(--surface); border: 1px solid var(--rule);
+    padding: 0 10px; font-size: 12px; cursor: pointer;
+  }
+  .clean-chk {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); cursor: pointer;
+  }
+  .clean-chk input { accent-color: var(--lamp); width: 15px; height: 15px; }
+  .rail-reset {
+    background: none; border: none; color: var(--lamp); font-family: var(--font-mono);
+    font-size: 11px; text-align: left; cursor: pointer; text-decoration: underline;
+  }
+
+  /* Right Quiet Specimen Field */
+  .shelf-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding-bottom: 18px; margin-bottom: 28px; border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  }
+  .shelf-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 22px;
+  }
+  @media (max-width: 1240px) { .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .shelf-grid { grid-template-columns: 1fr; gap: 36px; } }
+
+  /* Specimen Item (tiny subject in wide calm recess) */
+  .spec { display: flex; flex-direction: column; }
+  .recess {
+    position: relative; aspect-ratio: 4/3; background: var(--recess);
+    display: grid; place-items: center; padding: 14%; cursor: pointer; overflow: hidden;
+  }
+  .recess img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.55s cubic-bezier(.22,1,.36,1);
+    border-radius: 2px;
+  }
+  .spec:hover .recess img { transform: scale(1.1); }
+  .spec-cat {
+    position: absolute; top: 14px; left: 16px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .spec-wish {
+    position: absolute; top: 10px; right: 12px; width: 34px; height: 34px;
+    background: transparent; border: none; color: var(--muted);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .spec-wish.saved { color: var(--lamp); }
+  .spec-sold {
+    position: absolute; bottom: 12px; left: 16px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--err);
+  }
+
+  .spec-meta { padding: 16px 0 14px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .title-wrap { position: relative; display: inline-block; align-self: flex-start; }
+  .spec-name {
+    font-family: var(--font-body); font-size: 15px; font-weight: 700; color: var(--ink);
+    background: none; border: none; text-align: left; cursor: pointer; line-height: 1.3;
+  }
+  .brush-line {
+    position: absolute; left: 0; bottom: -3px; width: 100%; height: 5px;
+    opacity: 0; transform: scaleX(0); transform-origin: left;
+    transition: transform 0.34s cubic-bezier(.22,1,.36,1), opacity 0.2s;
+    pointer-events: none;
+  }
+  .spec:hover .brush-line { opacity: 1; transform: scaleX(1); }
+  .spec-desc {
+    font-size: 12.5px; color: var(--muted); line-height: 1.48;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .spec-info {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px;
+  }
+  .spec-foot {
+    padding-top: 12px; margin-top: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .spec-price { font-family: var(--font-mono); font-size: 17px; font-weight: 600; transition: color 0.2s; }
+  .spec:hover .spec-price { color: var(--lamp); }
+  .spec-compare { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-decoration: line-through; margin-left: 6px; }
+  .spec-btns { display: flex; align-items: center; gap: 10px; }
+  .btn-text {
+    background: none; border: none; font-size: 12px; color: var(--muted); cursor: pointer;
+    padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .btn-text:hover { color: var(--ink); }
+  .btn-lamp {
+    height: 40px; padding: 0 16px; border: none; background: var(--lamp); color: var(--lamp-ink);
+    font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: 0.02em;
+    transition: background-color 0.16s;
+  }
+  .btn-lamp:hover:not(:disabled) { background: var(--lamp-hover); }
+  .btn-lamp:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* States */
+  .skel-recess { aspect-ratio: 1/1; background: var(--recess); animation: breathe 1.3s ease-in-out infinite alternate; }
+  .skel-bar { height: 12px; background: var(--surface); margin-top: 10px; animation: breathe 1.3s ease-in-out infinite alternate; }
+  @keyframes breathe { from { opacity: 0.45; } to { opacity: 0.9; } }
+  .err-band { border-left: 3px solid var(--err); background: var(--surface); padding: 24px; }
+  .empty-band { padding: 72px 24px; text-align: center; border: 1px dashed var(--rule); }
+
+  /* Bell / Drawer */
+  .bell-wrap { position: relative; }
+  .dropdown {
+    position: absolute; right: 0; top: 44px; width: 290px; z-index: 60;
+    background: var(--surface); border: 1px solid var(--rule); padding: 12px; display: none;
+  }
+  .dropdown.open { display: block; }
+  .d-item { padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 12px; }
+  .d-item:last-child { border-bottom: none; }
+  .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 100; display: none; justify-content: flex-end; }
+  .backdrop.open { display: flex; }
+  .drawer { width: min(410px, 100%); height: 100%; background: var(--surface); border-left: 1px solid var(--rule); display: flex; flex-direction: column; }
+  .drawer-head { padding: 18px 22px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; }
+  .drawer-body { padding: 22px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .drawer-foot { padding: 18px 22px; border-top: 1px solid var(--rule); }
+
+  .dock {
+    max-width: 1480px; margin: 0 auto; padding: 14px 28px;
+    border-top: 1px solid var(--rule); color: var(--ink);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px;
+  }
+  .dock-tag { padding: 4px 10px 4px 0; color: var(--lamp); font-weight: 600; white-space: nowrap; }
+  .dock button { border: 1px solid var(--rule); background: var(--surface); color: var(--muted); padding: 5px 10px; cursor: pointer; font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
+  .dock button.active { background: var(--lamp); color: var(--lamp-ink); border-color: var(--lamp); font-weight: 600; }
+  .toast {
+    position: fixed; bottom: 68px; right: 20px; z-index: 120;
+    background: var(--ink); color: var(--ground); padding: 10px 16px;
+    font-family: var(--font-mono); font-size: 11px; display: none;
+  }
+  .toast.show { display: block; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+
+<div id="splash" class="hidden" role="status" aria-label="Loading VersionNext 5 AM Pass">
+  <svg class="brush-mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path class="brush-path" d="M60 12 C76 21 93 30 102 38 C101 56 100 72 101 84 C84 95 70 103 60 108 C46 100 32 91 19 83 C20 64 20 48 19 36 C33 27 47 19 60 12 Z" stroke="#eceae4" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="brush-path" d="M22 39 C36 48 48 56 60 64 C74 56 87 47 99 39" stroke="#e5a93c" stroke-width="4.5" stroke-linecap="round"/>
+    <path class="brush-path" d="M60 64 C60 79 60 93 60 105" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <div class="loader-words">5 AM Pass</div>
+  <div class="loader-sub">VersionNext · Catalog Opening</div>
+</div>
+
+<header class="ticket-rail">
+  <div class="ticket-in">
+    <div class="health-stream" role="region" aria-label="System health status">
+      <span class="mini-pulse-ring" aria-hidden="true"></span>
+      <span class="svc"><span class="svc-dot"></span>MongoDB live</span>
+      <span class="svc">
+        <span class="svc-dot ember" id="esDot"></span>
+        <span id="esLabel">Elasticsearch fallback</span>
+        <button id="reindexBtn" class="re-btn" type="button">reindex</button>
+      </span>
+      <span class="svc"><span class="svc-dot ember"></span>FCM mock</span>
+      <span id="latVal">1ms</span>
+    </div>
+
+    <div class="rail-right">
+      <nav class="rail-links" aria-label="Primary navigation">
+        <a class="active" href="#" onclick="return false;">Shop</a>
+        <a href="#" onclick="toast('Orders view opens after pick.'); return false;">Orders</a>
+        <a href="#" onclick="toast('Push Console opens after pick.'); return false;">Push</a>
+      </nav>
+      <div class="icon-row">
+        <div class="bell-wrap">
+          <button id="bellBtn" class="ico-btn" type="button" aria-label="Notifications feed">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="ico-badge" id="bellDot">3</span>
+          </button>
+          <div id="bellMenu" class="dropdown">
+            <div class="d-item"><strong>Order ORD-20261219-4821</strong><div class="mono" style="font-size:10px;color:var(--muted)">Confirmed · 3 mock devices</div></div>
+            <div class="d-item"><strong>Fallback index ready</strong><div class="mono" style="font-size:10px;color:var(--muted)">Local search · 1ms</div></div>
+            <div class="d-item"><strong style="color:var(--lamp)">Aura Ring · 9 left</strong><div class="mono" style="font-size:10px;color:var(--muted)">Low stock warning</div></div>
+          </div>
+        </div>
+        <button id="themeBtn" class="ico-btn" type="button" aria-label="Toggle dark mode">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button id="wishBtn" class="ico-btn" type="button" aria-label="Wishlist">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="ico-badge" id="wishCount" style="display:none">0</span>
+        </button>
+        <button id="cartBtn" class="ico-btn" type="button" aria-label="Shopping cart">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="ico-badge" id="cartCount" style="display:none">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="stage">
+  <aside class="left-rail">
+    <div>
+      <h1 class="stacked-title">
+        <span>GEAR</span>
+        <span>FOR</span>
+        <span class="accent">WORK</span>
+      </h1>
+      <div class="pass-caption">VersionNext · Option C · 5 AM Pass</div>
+    </div>
+
+    <div class="line-search">
+      <input id="searchInput" type="text" placeholder="Search catalog... (/)" aria-label="Search products" />
+      <button id="searchClear" class="line-clear" type="button" aria-label="Clear search">✕</button>
+    </div>
+
+    <div class="cat-list" id="catList" aria-label="Category filter"></div>
+
+    <div class="rail-controls">
+      <select id="priceSel" class="clean-sel" aria-label="Filter by price range">
+        <option value="all">All prices</option>
+        <option value="under-150">Under $150</option>
+        <option value="150-300">$150 – $300</option>
+        <option value="over-300">$300+</option>
+      </select>
+      <select id="sortSel" class="clean-sel" aria-label="Sort products">
+        <option value="relevance">Sort: Relevance</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="rating_desc">Highest Rated</option>
+        <option value="newest">Newest Arrivals</option>
+      </select>
+      <label class="clean-chk"><input id="stockChk" type="checkbox" />In stock only</label>
+      <button id="resetBtn" class="rail-reset" type="button" style="display:none">Reset all filters</button>
+    </div>
+  </aside>
+
+  <section aria-live="polite">
+    <div class="shelf-top">
+      <span id="shelfSummary">12 specimens on the pass</span>
+      <span id="shelfSource">via fallback · 2ms</span>
+    </div>
+    <div id="shelfArea"></div>
+  </section>
+</main>
+
+<div id="backdrop" class="backdrop" role="dialog" aria-modal="true">
+  <div class="drawer">
+    <div class="drawer-head"><strong id="dTitle">Details</strong><button class="ico-btn" onclick="closeDrawer()" aria-label="Close">✕</button></div>
+    <div class="drawer-body" id="dBody"></div>
+    <div class="drawer-foot" id="dFoot"></div>
+  </div>
+</div>
+
+<div class="dock" role="toolbar" aria-label="Preview states">
+  <span class="dock-tag">C · 5 AM Pass</span>
+  <button class="active" data-mode="live" onclick="setMode('live')">Live</button>
+  <button data-mode="loading" onclick="setMode('loading')">Loading</button>
+  <button data-mode="error" onclick="setMode('error')">Error</button>
+  <button data-mode="empty" onclick="setMode('empty')">No Results</button>
+  <button onclick="replayLoader()">Loader</button>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+const PRODUCTS = [
+  { id:"prod-aether-anc", sku:"VN-AUD-001", name:"Aether ANC Studio Headphones", desc:"Adaptive hybrid active noise cancellation with 42-hour battery life and spatial audio tuning.", price:349, compare:399, cat:"Audio", img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80", rating:4.9, reviews:418, stock:24, tags:"headphones wireless bluetooth anc studio", date:"2026-11-10" },
+  { id:"prod-chronos-watch", sku:"VN-WRB-002", name:"Chronos Titanium Smartwatch", desc:"Grade-5 titanium chassis, sapphire OLED display, dual-band GPS, and 10-day battery.", price:599, compare:649, cat:"Wearables", img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80", rating:4.8, reviews:289, stock:14, tags:"watch smartwatch titanium fitness gps", date:"2026-11-12" },
+  { id:"prod-kinetix-board", sku:"VN-WKS-003", name:"Kinetix 75% Mechanical Keyboard", desc:"Gasket-mounted CNC aluminum wireless keyboard with hot-swap tactile switches and rotary knob.", price:189, cat:"Workspace", img:"https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=700&q=80", rating:4.9, reviews:532, stock:31, tags:"keyboard mechanical wireless desk aluminum", date:"2026-11-14" },
+  { id:"prod-lumina-bar", sku:"VN-SMH-004", name:"Lumina Ambient Desk Lamp", desc:"Asymmetric LED architect light with circadian scheduling and Matter smart home support.", price:129, compare:149, cat:"Smart Home", img:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80", rating:4.7, reviews:164, stock:19, tags:"lamp light smart home matter led", date:"2026-11-16" },
+  { id:"prod-pulse-pods", sku:"VN-AUD-005", name:"Pulse Pro Earbuds", desc:"Ultralight lossless earbuds with adaptive transparency and Qi2 magnetic charging case.", price:219, cat:"Audio", img:"https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=700&q=80", rating:4.6, reviews:304, stock:42, tags:"earbuds audio wireless anc bluetooth", date:"2026-11-18" },
+  { id:"prod-vectra-mouse", sku:"VN-WKS-006", name:"Vectra Precision Ergonomic Mouse", desc:"Sculpted multi-device mouse with electromagnetic MagScroll wheel and 26K DPI sensor.", price:119, cat:"Workspace", img:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=700&q=80", rating:4.8, reviews:247, stock:37, tags:"mouse ergonomic wireless workspace", date:"2026-11-20" },
+  { id:"prod-nimbus-speaker", sku:"VN-SMH-007", name:"Nimbus Spatial Smart Speaker", desc:"360-degree room-calibrating smart speaker with woven acoustic fabric and UWB handoff.", price:279, compare:319, cat:"Smart Home", img:"https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=700&q=80", rating:4.7, reviews:141, stock:11, tags:"speaker smart home wifi audio spatial", date:"2026-11-22" },
+  { id:"prod-atlas-sleeve", sku:"VN-ACC-008", name:"Atlas Mag-Latch Laptop Sleeve", desc:"Weather-resistant Cordura sleeve with magnetic closure for 14\"–16\" laptops.", price:79, cat:"Accessories", img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80", rating:4.8, reviews:193, stock:56, tags:"bag sleeve laptop accessory travel", date:"2026-11-25" }
+];
+const CATS = ["All","Audio","Wearables","Workspace","Smart Home","Accessories"];
+const fallbackSvg = (name) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><rect width='500' height='500' fill='#1a1f24'/><circle cx='250' cy='230' r='82' fill='none' stroke='#e5a93c' stroke-width='4'/><text x='250' y='355' font-family='sans-serif' font-size='20' text-anchor='middle' fill='#eceae4'>${name}</text></svg>`);
+const $ = id => document.getElementById(id);
+const fmt = n => "$" + n.toFixed(2);
+const state = { cat:"All", q:"", price:"all", stockOnly:false, sort:"relevance", mode:"live", wish:new Set(), cart:[] };
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove("show"), 2500);
+}
+window.toast = toast;
+
+function replayLoader() {
+  const s = $("splash"); s.classList.remove("hidden", "play"); void s.offsetWidth; s.classList.add("play");
+  clearTimeout(window.__sp); window.__sp = setTimeout(() => s.classList.add("hidden"), 1220);
+}
+
+function getFiltered() {
+  if (state.mode === "empty") return [];
+  let list = PRODUCTS.filter(p => {
+    if (state.cat !== "All" && p.cat !== state.cat) return false;
+    if (state.stockOnly && p.stock <= 0) return false;
+    if (state.price === "under-150" && p.price >= 150) return false;
+    if (state.price === "150-300" && (p.price < 150 || p.price > 300)) return false;
+    if (state.price === "over-300" && p.price <= 300) return false;
+    if (state.q.trim()) return (p.name + p.desc + p.cat + p.sku + p.tags).toLowerCase().includes(state.q.toLowerCase());
+    return true;
+  });
+  if (state.sort === "price_asc") list.sort((a,b)=>a.price-b.price);
+  if (state.sort === "price_desc") list.sort((a,b)=>b.price-a.price);
+  if (state.sort === "rating_desc") list.sort((a,b)=>b.rating-a.rating);
+  if (state.sort === "newest") list.sort((a,b)=>b.date.localeCompare(a.date));
+  return list;
+}
+
+function renderCats() {
+  $("catList").innerHTML = CATS.map(c => `<button type="button" class="cat-link ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`).join("");
+}
+
+function render() {
+  renderCats();
+  const list = getFiltered();
+  const area = $("shelfArea");
+  $("searchClear").classList.toggle("visible", !!state.q);
+  $("resetBtn").style.display = (state.cat !== "All" || state.price !== "all" || state.stockOnly || state.q || state.mode === "empty") ? "inline" : "none";
+
+  if (state.mode === "loading") {
+    $("shelfSummary").textContent = "Preparing pass...";
+    area.innerHTML = `<div class="shelf-grid">${Array.from({length:6}).map(()=>`<div><div class="skel-recess"></div><div class="skel-bar" style="width:65%"></div><div class="skel-bar"></div></div>`).join("")}</div>`;
+    return;
+  }
+  if (state.mode === "error") {
+    $("shelfSummary").textContent = "Connection interrupted";
+    area.innerHTML = `<div class="err-band" role="alert"><strong style="color:var(--err);display:block;margin-bottom:6px">Catalog service unavailable</strong><p style="color:var(--muted);font-size:13px;margin-bottom:14px">Could not fetch products from the index. Check MongoDB or Elasticsearch status above.</p><button type="button" class="btn-lamp" onclick="setMode('live')">Retry</button></div>`;
+    return;
+  }
+  $("shelfSummary").textContent = `${list.length} specimen${list.length===1?"":"s"} on the pass${state.q ? ` · “${state.q}”` : ""}`;
+  if (!list.length) {
+    area.innerHTML = `<div class="empty-band"><h2 style="font-family:var(--font-stack);font-size:20px;margin-bottom:8px">NOTHING ON THE PASS</h2><p style="color:var(--muted);margin-bottom:18px">Try clearing filters or searching for “audio” or “keyboard”.</p><button type="button" class="btn-lamp" onclick="resetFilters()">Clear Search &amp; Filters</button></div>`;
+    return;
+  }
+  area.innerHTML = `<div class="shelf-grid">${list.map(p => {
+    const out = p.stock <= 0, low = p.stock > 0 && p.stock < 12, saved = state.wish.has(p.id);
+    return `<article class="spec">
+      <div class="recess" onclick="openDetail('${p.id}')">
+        <span class="spec-cat">${p.cat}</span>
+        <button type="button" class="spec-wish ${saved ? "saved" : ""}" aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}" onclick="event.stopPropagation(); toggleWish('${p.id}')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='${fallbackSvg(p.cat)}'" />
+        ${out ? `<span class="spec-sold">SOLD OUT</span>` : ""}
+      </div>
+      <div class="spec-meta">
+        <div class="title-wrap">
+          <button type="button" class="spec-name" onclick="openDetail('${p.id}')">${p.name}</button>
+          <svg class="brush-line" viewBox="0 0 180 6" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1 3.5 C45 1.5 110 5 179 2.6" stroke="var(--lamp)" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <p class="spec-desc">${p.desc}</p>
+        <div class="spec-info">
+          <span>★ ${p.rating.toFixed(1)} (${p.reviews})</span>
+          <span style="color:${out ? "var(--err)" : low ? "var(--lamp)" : "var(--sage)"}">${out ? "0 left" : low ? `Only ${p.stock} left` : `${p.stock} ready`}</span>
+        </div>
+      </div>
+      <div class="spec-foot">
+        <div><span class="spec-price">${fmt(p.price)}</span>${p.compare ? `<span class="spec-compare">${fmt(p.compare)}</span>` : ""}</div>
+        <div class="spec-btns">
+          <button type="button" class="btn-text" onclick="openDetail('${p.id}')">Details</button>
+          <button type="button" class="btn-lamp" ${out ? "disabled" : ""} onclick="buyNow('${p.id}')">Buy Now</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("")}</div>`;
+}
+
+function setCat(c) { state.cat = c; if (state.mode==="empty") state.mode="live"; syncDock(); render(); }
+function setMode(m) { state.mode = m; syncDock(); render(); }
+function syncDock() { document.querySelectorAll(".dock button[data-mode]").forEach(b=>b.classList.toggle("active", b.dataset.mode===state.mode)); }
+function resetFilters() {
+  state.cat="All"; state.q=""; state.price="all"; state.stockOnly=false; state.sort="relevance"; state.mode="live";
+  $("searchInput").value=""; $("priceSel").value="all"; $("stockChk").checked=false; $("sortSel").value="relevance";
+  syncDock(); render();
+}
+function toggleWish(id) {
+  if (state.wish.has(id)) { state.wish.delete(id); toast("Removed from saved."); }
+  else { state.wish.add(id); toast("Saved for later."); }
+  $("wishCount").style.display = state.wish.size ? "block" : "none";
+  $("wishCount").textContent = state.wish.size;
+  render();
+}
+function buyNow(id) {
+  const p = PRODUCTS.find(x=>x.id===id);
+  const ex = state.cart.find(x=>x.id===id); if (ex) ex.qty++; else state.cart.push({id, qty:1});
+  const total = state.cart.reduce((s,x)=>s+x.qty,0);
+  $("cartCount").style.display = "block"; $("cartCount").textContent = total;
+  toast(`Added ${p.name} to cart.`);
+}
+function openDetail(id) {
+  const p = PRODUCTS.find(x=>x.id===id);
+  $("dTitle").textContent = p.sku;
+  $("dBody").innerHTML = `<img src="${p.img}" alt="${p.name}" style="width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--recess)" onerror="this.src='${fallbackSvg(p.cat)}'" />
+    <span class="mono" style="font-size:11px;color:var(--lamp)">${p.cat.toUpperCase()}</span>
+    <h3 style="font-size:22px;line-height:1.2">${p.name}</h3>
+    <p style="color:var(--muted);font-size:13px">${p.desc}</p>`;
+  $("dFoot").innerHTML = `<button type="button" class="btn-lamp" style="width:100%;height:44px" ${p.stock<=0?"disabled":""} onclick="buyNow('${p.id}'); closeDrawer()">${p.stock<=0?"Sold Out":"Buy Now · "+fmt(p.price)}</button>`;
+  $("backdrop").classList.add("open");
+}
+function openCart() {
+  const cnt = state.cart.reduce((s,x)=>s+x.qty,0);
+  $("dTitle").textContent = `Cart (${cnt})`;
+  if (!cnt) { $("dBody").innerHTML = `<p style="color:var(--muted);padding:32px 0;text-align:center">Your cart is empty.</p>`; $("dFoot").innerHTML = ""; }
+  else {
+    let sub = 0;
+    $("dBody").innerHTML = state.cart.map(c => {
+      const p = PRODUCTS.find(x=>x.id===c.id); sub += p.price * c.qty;
+      return `<div style="display:flex;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:12px"><img src="${p.img}" style="width:56px;height:56px;object-fit:cover" onerror="this.src='${fallbackSvg(p.cat)}'" /><div><strong style="font-size:13px">${p.name}</strong><div class="mono" style="font-size:12px;color:var(--muted)">${fmt(p.price)} × ${c.qty}</div></div></div>`;
+    }).join("");
+    $("dFoot").innerHTML = `<button type="button" class="btn-lamp" style="width:100%;height:44px" onclick="toast('Proceeding to checkout...'); closeDrawer()">Checkout · ${fmt(sub*1.08)}</button>`;
+  }
+  $("backdrop").classList.add("open");
+}
+function openWish() {
+  $("dTitle").textContent = `Saved (${state.wish.size})`;
+  $("dBody").innerHTML = !state.wish.size ? `<p style="color:var(--muted);padding:32px 0;text-align:center">No saved items yet.</p>`
+    : [...state.wish].map(id => { const p = PRODUCTS.find(x=>x.id===id); return `<div style="display:flex;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:12px"><img src="${p.img}" style="width:56px;height:56px;object-fit:cover" onerror="this.src='${fallbackSvg(p.cat)}'" /><div><strong style="font-size:13px">${p.name}</strong><div class="mono" style="font-size:12px;color:var(--muted)">${fmt(p.price)}</div></div></div>`; }).join("");
+  $("dFoot").innerHTML = "";
+  $("backdrop").classList.add("open");
+}
+function closeDrawer() { $("backdrop").classList.remove("open"); }
+
+$("searchInput").addEventListener("input", e => { state.q = e.target.value; if (state.mode==="empty") state.mode="live"; render(); });
+$("searchClear").addEventListener("click", () => { state.q = ""; $("searchInput").value = ""; render(); });
+$("priceSel").addEventListener("change", e => { state.price = e.target.value; render(); });
+$("stockChk").addEventListener("change", e => { state.stockOnly = e.target.checked; render(); });
+$("sortSel").addEventListener("change", e => { state.sort = e.target.value; render(); });
+$("resetBtn").addEventListener("click", resetFilters);
+$("cartBtn").addEventListener("click", openCart);
+$("wishBtn").addEventListener("click", openWish);
+$("backdrop").addEventListener("click", e => { if (e.target === $("backdrop")) closeDrawer(); });
+$("bellBtn").addEventListener("click", e => { e.stopPropagation(); $("bellMenu").classList.toggle("open"); $("bellDot").style.display="none"; });
+document.addEventListener("click", () => $("bellMenu").classList.remove("open"));
+$("themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+});
+$("reindexBtn").addEventListener("click", () => {
+  $("reindexBtn").textContent = "syncing...";
+  setTimeout(() => {
+    $("reindexBtn").textContent = "reindex";
+    $("esLabel").textContent = "Elasticsearch synced";
+    $("esDot").classList.remove("ember");
+    $("shelfSource").textContent = "via synced · 1ms";
+    toast("Index refreshed · 12 products.");
+  }, 750);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); $("searchInput").focus(); }
+  if (e.key === "Escape") closeDrawer();
+});
+
+render();
+</script>
+</body>
+</html>

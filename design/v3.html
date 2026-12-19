@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VersionNext Commerce — E-Ink Shelf Matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   VERSIONNEXT COMMERCE — E-INK DISPLAY CATALOG (Carta 16-G Reflective)
+   Seed: e-ink display | method colors | repeated tile | vertical type
+         build | two rivals | hair salon bay wall | Colombia | knot
+   ===================================================================== */
+
+:root {
+  /* Authentic reflective Carta E-Paper palette (cool-greenish matte gray) */
+  --bezel: #222621;
+  --bezel-edge: #343932;
+  --paper: #d8dbd3;
+  --paper-alt: #d2d6cd;
+  --paper-dim: #c8cdc2;
+  --paper-sunk: #cfd3ca;
+  --ink: #161816;
+  --ink-2: #2c302b;
+  --ink-3: #4b5049;
+  --ink-4: #6a7067;
+  --ink-rule: #999f95;
+  --ink-wash: rgba(22, 24, 22, 0.06);
+  --dot-a: rgba(22, 24, 22, 0.14);
+  --dot-b: rgba(22, 24, 22, 0.28);
+  --dot-c: rgba(22, 24, 22, 0.48);
+  --dot-d: rgba(22, 24, 22, 0.78);
+  --paper-dot: rgba(216, 219, 211, 0.35);
+  --flash-overlay: rgba(22, 24, 22, 0.92);
+  --flash-paper: #d8dbd3;
+  --font-display: 'Space Grotesk', 'Bahnschrift', 'Segoe UI', Arial, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', 'Courier New', monospace;
+}
+
+/* Inverted E-Ink Night Mode (true polarity flip — paper on matte ink) */
+html[data-theme="night"] {
+  --bezel: #0b0d0b;
+  --bezel-edge: #242823;
+  --paper: #171a16;
+  --paper-alt: #1c201b;
+  --paper-dim: #232722;
+  --paper-sunk: #131612;
+  --ink: #d4d8cf;
+  --ink-2: #bfc4ba;
+  --ink-3: #9da398;
+  --ink-4: #7b8177;
+  --ink-rule: #454b42;
+  --ink-wash: rgba(212, 216, 207, 0.07);
+  --dot-a: rgba(212, 216, 207, 0.14);
+  --dot-b: rgba(212, 216, 207, 0.27);
+  --dot-c: rgba(212, 216, 207, 0.46);
+  --dot-d: rgba(212, 216, 207, 0.76);
+  --paper-dot: rgba(23, 26, 22, 0.45);
+  --flash-overlay: rgba(212, 216, 207, 0.90);
+  --flash-paper: #171a16;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 1440px;
+  height: 900px;
+  overflow: hidden;
+  background: var(--bezel);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Outer E-Ink Display Frame (minimal 12px top/bottom, 10px side matte bezel = 1420×876 live panel) */
+.epaper-bezel {
+  position: relative;
+  width: 1440px;
+  height: 900px;
+  padding: 12px 10px;
+  background: var(--bezel);
+}
+
+.bezel-mark {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: #8f968b;
+  pointer-events: none;
+}
+.bezel-mark.tl { top: 2.5px; left: 14px; }
+.bezel-mark.tr { top: 2.5px; right: 14px; }
+.bezel-mark.bl { bottom: 2.5px; left: 14px; }
+.bezel-mark.br { bottom: 2.5px; right: 14px; }
+
+/* Inner live reflective e-paper screen */
+.epaper-screen {
+  position: relative;
+  width: 1420px;
+  height: 876px;
+  background-color: var(--paper);
+  border: 2px solid var(--ink);
+  display: grid;
+  grid-template-rows: 54px 1fr 34px;
+  overflow: hidden;
+}
+
+/* Ultra-subtle physical Carta paper stipple texture (never loud, pure surface grain) */
+.epaper-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    radial-gradient(var(--ink) 0.45px, transparent 0.45px),
+    radial-gradient(var(--ink) 0.35px, transparent 0.35px);
+  background-size: 10px 10px, 14px 14px;
+  background-position: 0 0, 5px 7px;
+  opacity: 0.042;
+}
+
+/* Full-screen authentic E-Ink waveform flash overlay */
+.ink-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+  background: var(--flash-overlay);
+}
+.ink-flash.active {
+  animation: einkWaveform 440ms steps(4, end) forwards;
+}
+@keyframes einkWaveform {
+  0%   { opacity: 0.88; background: var(--ink); }
+  25%  { opacity: 0.35; background: var(--paper); }
+  50%  { opacity: 0.72; background: var(--ink); }
+  75%  { opacity: 0.16; background: var(--paper-dim); }
+  100% { opacity: 0; }
+}
+
+/* Subtle horizontal ghost-scanline overlay for real display feel */
+.epaper-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    var(--ink) 3px,
+    var(--ink) 4px
+  );
+  opacity: 0.018;
+}
+
+/* Ensure all interactive layers sit above subtle texture */
+.topbar, .workspace, .statusbar {
+  position: relative;
+  z-index: 5;
+}
+
+/* =====================================================================
+   TOP COMMAND & TELEMETRY STRIP (54px)
+   ===================================================================== */
+.topbar {
+  display: grid;
+  grid-template-columns: 256px minmax(260px, 1fr) 374px 236px;
+  align-items: stretch;
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper-alt);
+}
+
+.topbar > div {
+  display: flex;
+  align-items: center;
+  border-right: 1.5px solid var(--ink);
+}
+.topbar > div:last-child {
+  border-right: none;
+}
+
+/* Brand Block: VersionNext Knot Logo + E-Ink Pixel Refresh Loader */
+.brand-cell {
+  padding: 0 12px;
+  gap: 10px;
+  justify-content: flex-start;
+  background: var(--paper);
+}
+
+.knot-logo {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.brand-wordmark span.sub {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--ink);
+  padding: 1px 3px;
+  line-height: 1.1;
+}
+
+/* Small inline CSS-animated e-ink pixel refresh flash bar */
+.eink-loader-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.eink-loader-track {
+  width: 82px;
+  height: 6px;
+  border: 1px solid var(--ink);
+  padding: 1px;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 1px;
+  background: var(--paper);
+}
+.eink-loader-track i {
+  display: block;
+  background: var(--ink);
+  opacity: 0.16;
+  animation: einkPulse 2.4s steps(1, end) infinite;
+}
+.eink-loader-track i:nth-child(1)  { animation-delay: 0.00s; }
+.eink-loader-track i:nth-child(2)  { animation-delay: 0.18s; }
+.eink-loader-track i:nth-child(3)  { animation-delay: 0.36s; }
+.eink-loader-track i:nth-child(4)  { animation-delay: 0.54s; }
+.eink-loader-track i:nth-child(5)  { animation-delay: 0.72s; }
+.eink-loader-track i:nth-child(6)  { animation-delay: 0.90s; }
+.eink-loader-track i:nth-child(7)  { animation-delay: 1.08s; }
+.eink-loader-track i:nth-child(8)  { animation-delay: 1.26s; }
+.eink-loader-track i:nth-child(9)  { animation-delay: 1.44s; }
+.eink-loader-track i:nth-child(10) { animation-delay: 1.62s; }
+
+@keyframes einkPulse {
+  0%, 16% { opacity: 1; }
+  20%, 34% { opacity: 0.42; }
+  38%, 100% { opacity: 0.14; }
+}
+.eink-loader-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+/* Search Bar */
+.search-cell {
+  padding: 0 12px;
+  gap: 8px;
+}
+.search-frame {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 34px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  padding: 0 8px;
+  gap: 7px;
+}
+.search-prompt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  border-right: 1px solid var(--ink-rule);
+  padding-right: 7px;
+  line-height: 1;
+}
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+}
+.search-input::placeholder {
+  color: var(--ink-4);
+}
+.search-clear {
+  display: none;
+  border: 1px solid var(--ink);
+  background: var(--paper-dim);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+.search-clear.visible { display: flex; }
+.search-kbd {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-3);
+  border: 1px solid var(--ink-rule);
+  padding: 2px 4px;
+  letter-spacing: 0.04em;
+}
+
+/* System-Health Strip (MongoDB, Elasticsearch + Reindex, FCM) */
+.health-cell {
+  padding: 0 8px;
+  gap: 5px;
+  justify-content: space-between;
+  background: var(--paper-sunk);
+}
+.health-node {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  padding: 3px 6px;
+  height: 36px;
+  gap: 2px;
+}
+.health-node.with-action {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding-right: 4px;
+}
+.health-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.health-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.status-sq {
+  width: 6px;
+  height: 6px;
+  background: var(--ink);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.status-sq.syncing {
+  animation: blinkSq 220ms steps(2, end) infinite;
+}
+@keyframes blinkSq {
+  0% { opacity: 1; }
+  50% { opacity: 0.1; }
+}
+.health-sub {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--ink-3);
+  line-height: 1;
+  white-space: nowrap;
+}
+.btn-reindex {
+  height: 26px;
+  padding: 0 7px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.btn-reindex:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn-reindex:active {
+  transform: translateY(1px);
+}
+
+/* Utility Icons Cell (Wishlist, Cart, Bell, Inverted Night Mode) */
+.util-cell {
+  padding: 0;
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+}
+.util-btn {
+  position: relative;
+  height: 100%;
+  border: none;
+  border-right: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.util-btn:last-child {
+  border-right: none;
+}
+.util-btn:hover {
+  background: var(--ink-wash);
+}
+.util-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.util-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.util-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 14px;
+  height: 13px;
+  padding: 0 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.util-btn.active .util-badge {
+  background: var(--paper);
+  color: var(--ink);
+}
+.util-badge.zero {
+  background: transparent;
+  color: var(--ink-3);
+  border: 1px solid var(--ink-rule);
+}
+
+/* =====================================================================
+   MAIN WORKSPACE: VERTICAL CATEGORY RAIL + CONTROL BAR + 4×2 MATRIX
+   ===================================================================== */
+.workspace {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  min-height: 0;
+  height: 788px;
+  overflow: hidden;
+}
+
+/* Left Vertical Category Index Rail (writing-mode: vertical-rl) */
+.cat-rail {
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--ink);
+  background: var(--paper-dim);
+  height: 100%;
+}
+
+.cat-tab {
+  flex: 1;
+  position: relative;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper-dim);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 6px 2px;
+}
+.cat-tab:last-child {
+  border-bottom: none;
+}
+.cat-tab:hover {
+  background: var(--paper);
+}
+.cat-tab.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.cat-tab.active::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 7px solid var(--ink);
+  z-index: 12;
+}
+.cat-vertical-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+.cat-count {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  padding: 1px 4px;
+  border: 1px solid currentColor;
+  line-height: 1.1;
+}
+
+/* Right Content Area: Control Strip + 4×2 Shelf-Tag Matrix */
+.catalog-column {
+  display: grid;
+  grid-template-rows: 38px 1fr;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--paper);
+}
+
+/* Control Strip (Price / In-Stock / Sort + Hub readout) */
+.control-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 12px;
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper-alt);
+  gap: 10px;
+}
+
+.ctl-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.ctl-result-tag {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 3px 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+.ctl-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--ink-rule);
+}
+.ctl-bay-note {
+  color: var(--ink-3);
+  font-size: 9.5px;
+}
+
+.ctl-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ctl-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.seg-group {
+  display: flex;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+.seg-btn {
+  border: none;
+  border-right: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.seg-btn:last-child { border-right: none; }
+.seg-btn:hover { background: var(--ink-wash); }
+.seg-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.stock-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.stock-toggle .box {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.stock-toggle.active .box::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+}
+
+.sort-select {
+  height: 25px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 0 6px;
+  cursor: pointer;
+  outline: none;
+}
+
+.btn-reset-sm {
+  border: 1px dashed var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 4px 6px;
+  cursor: pointer;
+  display: none;
+}
+.btn-reset-sm.visible { display: inline-block; }
+.btn-reset-sm:hover { background: var(--ink); color: var(--paper); }
+
+.btn-ink-wipe {
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 4px 7px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.btn-ink-wipe:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* =====================================================================
+   4×2 REPEATED MODULAR E-PAPER SHELF-TAG MATRIX
+   1354px wide × 754px tall -> 4 cols × 2 rows (338.5px × 377px each!)
+   ===================================================================== */
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  gap: 1.5px;
+}
+
+.matrix-grid.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}
+
+.empty-notice {
+  border: 2px solid var(--ink);
+  padding: 28px 36px;
+  text-align: center;
+  background: var(--paper-alt);
+  max-width: 420px;
+}
+.empty-notice h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.empty-notice p {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-bottom: 14px;
+}
+
+/* Single Repeated Shelf-Tag Module */
+.shelf-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  background: var(--paper);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Subtle alternating matte stipple on checker tiles for tactile display rhythm */
+.shelf-card:nth-child(even) .art-chamber {
+  background-color: var(--paper-alt);
+}
+
+/* Corner knot registration ticks — interlocking shelf-wall joints */
+.shelf-card .knot-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Left vertical SKU spine on EVERY repeated card */
+.card-spine {
+  border-right: 1.5px solid var(--ink);
+  background: var(--paper-sunk);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  gap: 4px;
+}
+.spine-idx {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 3px;
+  width: 16px;
+  text-align: center;
+}
+.spine-sku {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.spine-bay {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+}
+
+/* Right main face of the shelf tag */
+.card-face {
+  display: grid;
+  grid-template-rows: 26px 168px 1fr 56px 42px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 1. Top hairline metadata bar: Category + Rating + Stock */
+.card-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px 0 9px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper-alt);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  gap: 4px;
+}
+.meta-cat {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink);
+}
+.meta-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.meta-rating {
+  color: var(--ink);
+  font-weight: 700;
+}
+.meta-rating span {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.stock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.stock-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 8px;
+}
+.stock-bars i {
+  display: block;
+  width: 2.5px;
+  background: var(--ink);
+}
+.stock-bars i.off {
+  opacity: 0.22;
+}
+
+/* 2. Dithered E-Ink Technical Illustration Chamber */
+.art-chamber {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper);
+  overflow: hidden;
+  padding: 6px 8px;
+}
+.art-chamber svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.art-reg-tick {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--ink-4);
+  line-height: 1;
+  pointer-events: none;
+}
+.art-reg-tick.tl { top: 4px; left: 6px; }
+.art-reg-tick.tr { top: 4px; right: 6px; }
+.art-reg-tick.bl { bottom: 4px; left: 6px; }
+.art-reg-tick.br { bottom: 4px; right: 6px; }
+
+/* Subtle corner hair salon station-clip notch */
+.shelf-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 3px;
+  background: var(--ink);
+  z-index: 6;
+}
+
+/* 3. Name + Description Copy Block */
+.card-copy {
+  padding: 9px 10px 6px;
+  border-bottom: 1px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-desc {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 4. Price Band + Wishlist Toggle */
+.card-price-band {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper-alt);
+}
+.price-left {
+  padding: 5px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 1px solid var(--ink);
+  min-width: 0;
+}
+.price-top-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+  margin-bottom: 3px;
+  min-height: 12px;
+}
+.price-was {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.price-save {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1px 4px;
+  letter-spacing: 0.04em;
+}
+.price-list-lbl {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--ink-4);
+  letter-spacing: 0.08em;
+}
+.price-main-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.price-current {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.price-currency {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+}
+
+.wish-btn {
+  border: none;
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.wish-btn:hover {
+  background: var(--ink-wash);
+}
+.wish-btn.saved {
+  background: var(--ink);
+  color: var(--paper);
+}
+.wish-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+}
+.wish-btn.saved svg {
+  fill: currentColor;
+}
+
+/* 5. Action Keybar (Details + Buy Now) */
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  height: 100%;
+}
+.btn-details {
+  border: none;
+  border-right: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.btn-details:hover {
+  background: var(--paper-dim);
+}
+.btn-buy {
+  border: none;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-buy:hover {
+  background: var(--ink-2);
+}
+.btn-buy:active {
+  filter: invert(1);
+}
+
+/* =====================================================================
+   BOTTOM STATUS & TELEMETRY FOOTER (34px)
+   ===================================================================== */
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-top: 2px solid var(--ink);
+  background: var(--paper-alt);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  gap: 12px;
+}
+.status-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.status-sep {
+  color: var(--ink-rule);
+}
+.status-pill-sharp {
+  border: 1px solid var(--ink);
+  padding: 1px 5px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* =====================================================================
+   OVERLAYS: DETAILS MODAL, CART DRAWER, WISHLIST, NOTIFICATIONS
+   ===================================================================== */
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(22, 24, 22, 0.58);
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.overlay-backdrop.open {
+  display: flex;
+}
+html[data-theme="night"] .overlay-backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.modal-sheet {
+  width: 680px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.modal-close {
+  border: 1px solid var(--paper);
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.modal-close:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.modal-body {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+}
+.modal-art {
+  border-right: 1.5px solid var(--ink);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper-alt);
+  min-height: 260px;
+}
+.modal-art svg {
+  width: 100%;
+  height: auto;
+}
+.modal-info {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.modal-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.modal-specs {
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 8px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.modal-spec-row span:first-child { color: var(--ink-3); }
+.modal-spec-row strong { float: right; color: var(--ink); }
+.modal-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+}
+.modal-actions button {
+  flex: 1;
+  height: 38px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Slide Drawer (Cart / Wishlist / Alerts) */
+.drawer-panel {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  bottom: 34px;
+  width: 360px;
+  background: var(--paper);
+  border-left: 2px solid var(--ink);
+  z-index: 55;
+  display: none;
+  flex-direction: column;
+}
+.drawer-panel.open {
+  display: flex;
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper-dim);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.drawer-item {
+  border: 1px solid var(--ink);
+  padding: 8px;
+  background: var(--paper-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.drawer-item-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.drawer-item-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+}
+.qty-ctrl {
+  display: inline-flex;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.qty-ctrl button {
+  width: 22px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  cursor: pointer;
+}
+.qty-ctrl span {
+  min-width: 22px;
+  text-align: center;
+  line-height: 20px;
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
+.drawer-foot {
+  border-top: 1.5px solid var(--ink);
+  padding: 10px 12px;
+  background: var(--paper-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.drawer-total {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Toast notification strip (bottom-right above status bar) */
+.ink-toast {
+  position: absolute;
+  bottom: 44px;
+  right: 14px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--paper);
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  z-index: 80;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.14s steps(2), transform 0.14s steps(2);
+}
+.ink-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- Global Reusable E-Ink Dither, Stipple & Cross-Hatch SVG Patterns -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <!-- 12% sparse ordered stipple -->
+    <pattern id="pat-bayer-1" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1.4" height="1.4" fill="var(--dot-a)"/>
+      <rect x="3" y="3" width="1.2" height="1.2" fill="var(--dot-a)"/>
+    </pattern>
+    <!-- 25% crisp ordered e-ink dot screen -->
+    <pattern id="pat-bayer-2" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1.5" height="1.5" fill="var(--dot-b)"/>
+      <rect x="2" y="2" width="1.2" height="1.2" fill="var(--dot-a)"/>
+    </pattern>
+    <!-- 50% true Bayer checkerboard dither -->
+    <pattern id="pat-bayer-3" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2" height="2" fill="var(--dot-c)"/>
+      <rect x="2" y="2" width="2" height="2" fill="var(--dot-c)"/>
+    </pattern>
+    <!-- 75% heavy inverse screen (ink with pale pinholes) -->
+    <pattern id="pat-bayer-4" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="var(--dot-d)"/>
+      <rect x="1" y="1" width="1.2" height="1.2" fill="var(--paper-dot)"/>
+      <rect x="3" y="3" width="1.2" height="1.2" fill="var(--paper-dot)"/>
+    </pattern>
+    <!-- 45-degree technical drafting hatch -->
+    <pattern id="pat-hatch-diag" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="var(--dot-b)" stroke-width="1.2"/>
+    </pattern>
+    <!-- Tight horizontal scanline / knurl texture -->
+    <pattern id="pat-hatch-horiz" width="4" height="3.5" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="1" x2="4" y2="1" stroke="var(--dot-c)" stroke-width="1"/>
+    </pattern>
+    <!-- Woven Cordura / acoustic speaker fabric weave -->
+    <pattern id="pat-weave" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="3" height="2" fill="var(--dot-b)"/>
+      <rect x="3" y="3" width="3" height="2" fill="var(--dot-b)"/>
+      <rect x="0" y="3" width="1.5" height="2" fill="var(--dot-a)"/>
+      <rect x="3" y="0" width="1.5" height="2" fill="var(--dot-a)"/>
+    </pattern>
+    <!-- Subtle millimeter drafting grid inside diagram chambers -->
+    <pattern id="pat-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--ink)" stroke-opacity="0.065" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="epaper-bezel">
+  <span class="bezel-mark tl">VN-ESL // CARTA-16G</span>
+  <span class="bezel-mark tr">1440×900 · 300 PPI SIM · BOG-N</span>
+  <span class="bezel-mark bl">REFLECTIVE MATTE E-PAPER MATRIX</span>
+  <span class="bezel-mark br">STATION WALL BAY 01–08 · MED-04</span>
+
+  <div class="epaper-screen" id="epaperScreen">
+    <div class="ink-flash" id="inkFlash"></div>
+
+    <!-- TOP COMMAND & TELEMETRY STRIP (54px) -->
+    <header class="topbar">
+      <!-- 1. Brand Logo (Interlocking Knot) + Inline CSS E-Ink Refresh Loader -->
+      <div class="brand-cell">
+        <svg class="knot-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="VersionNext Knot Logo">
+          <rect x="1.5" y="1.5" width="33" height="33" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+          <!-- Interlocking square-knot dual loop representing VersionNext anchor -->
+          <path d="M8 14 L8 9 L21 9 L21 21 L14 21" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M28 22 L28 27 L15 27 L15 15 L22 15" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+          <rect x="16.5" y="16.5" width="3" height="3" fill="var(--ink)"/>
+          <!-- Corner registration ticks -->
+          <path d="M1.5 6 H4.5 M31.5 30 H34.5" stroke="var(--ink)" stroke-width="1"/>
+        </svg>
+        <div class="brand-meta">
+          <div class="brand-wordmark">
+            VERSIONNEXT
+            <span class="sub">ESL</span>
+          </div>
+          <div class="eink-loader-row">
+            <div class="eink-loader-track" title="Live e-ink panel sync pulse">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span class="eink-loader-label" id="syncLabel">16-G SYNC</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Search Bar -->
+      <div class="search-cell">
+        <div class="search-frame">
+          <span class="search-prompt">/</span>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search 8 SKUs, specs, codes (e.g. titanium, ANC, VN-WKS)..." autocomplete="off" aria-label="Search products">
+          <button class="search-clear" id="searchClear" title="Clear search">×</button>
+          <span class="search-kbd">ESC</span>
+        </div>
+      </div>
+
+      <!-- 3. System-Health Strip: MongoDB, Elasticsearch (+ Reindex), FCM -->
+      <div class="health-cell" aria-label="System Health">
+        <div class="health-node" title="MongoDB Primary — Connected">
+          <div class="health-head"><span class="status-sq"></span>MongoDB</div>
+          <div class="health-sub">UP · 12ms · BOG</div>
+        </div>
+        <div class="health-node with-action" title="Elasticsearch Index Engine">
+          <div class="health-info">
+            <div class="health-head"><span class="status-sq" id="esDot"></span>Elasticsearch</div>
+            <div class="health-sub" id="esStatus">SYNC 8/8 · 4ms</div>
+          </div>
+          <button class="btn-reindex" id="reindexBtn" title="Rebuild Elasticsearch index">Reindex</button>
+        </div>
+        <div class="health-node" title="Firebase Cloud Messaging Relay">
+          <div class="health-head"><span class="status-sq"></span>FCM</div>
+          <div class="health-sub">READY · 99.9%</div>
+        </div>
+      </div>
+
+      <!-- 4. Utility Controls: Wishlist, Cart, Notification Bell, Night E-Ink Toggle -->
+      <div class="util-cell">
+        <button class="util-btn" id="openWishlistBtn" title="Wishlist">
+          <span class="util-badge zero" id="wishBadge">0</span>
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
+          <span>Wish</span>
+        </button>
+        <button class="util-btn" id="openCartBtn" title="Shopping Cart">
+          <span class="util-badge zero" id="cartBadge">0</span>
+          <svg viewBox="0 0 24 24"><path d="M4 6h16l-1.5 11h-13z"/><path d="M9 6V4h6v2"/><path d="M9 11h6"/></svg>
+          <span>Cart</span>
+        </button>
+        <button class="util-btn" id="openAlertsBtn" title="System Notifications">
+          <span class="util-badge" id="alertBadge">3</span>
+          <svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg>
+          <span>Alerts</span>
+        </button>
+        <button class="util-btn" id="themeToggleBtn" title="Toggle Inverted E-Ink Night Mode (D)">
+          <svg viewBox="0 0 24 24" id="themeIcon"><rect x="4" y="4" width="16" height="16"/><path d="M4 20L20 4V20z" fill="currentColor"/></svg>
+          <span id="themeLabel">Night</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE (792px) -->
+    <div class="workspace">
+      <!-- Vertical Category Index Rail (writing-mode: vertical-rl) -->
+      <nav class="cat-rail" id="catRail" aria-label="Category filters">
+        <!-- Populated by JS -->
+      </nav>
+
+      <!-- Main Catalog Column -->
+      <main class="catalog-column">
+        <!-- Control Strip: Price / In-Stock / Sort -->
+        <div class="control-strip">
+          <div class="ctl-left">
+            <span class="ctl-result-tag" id="resultCount">08 / 08 SKUS</span>
+            <span class="ctl-divider"></span>
+            <span class="ctl-bay-note" id="activeScopeNote">ALL BAYS · RIVAL SYNC: MDB ↔ ELS</span>
+            <button class="btn-reset-sm" id="resetFiltersBtn">RESET [×]</button>
+          </div>
+
+          <div class="ctl-group">
+            <span class="ctl-label">Price</span>
+            <div class="seg-group" id="priceSeg">
+              <button class="seg-btn active" data-price="all">All</button>
+              <button class="seg-btn" data-price="under150">&lt;$150</button>
+              <button class="seg-btn" data-price="150to300">$150–300</button>
+              <button class="seg-btn" data-price="over300">&gt;$300</button>
+            </div>
+
+            <button class="stock-toggle active" id="inStockBtn" title="Toggle In-Stock Filter">
+              <span class="box"></span>
+              IN STOCK
+            </button>
+
+            <span class="ctl-label" style="margin-left:2px;">Sort</span>
+            <select class="sort-select" id="sortSelect" aria-label="Sort products">
+              <option value="featured">Featured (Bay)</option>
+              <option value="price-asc">Price: Low → High</option>
+              <option value="price-desc">Price: High → Low</option>
+              <option value="rating-desc">Rating: High → Low</option>
+              <option value="stock-desc">Stock: High → Low</option>
+            </select>
+
+            <button class="btn-ink-wipe" id="wipeBtn" title="Simulate E-Ink waveform refresh (R)">↻ Flash</button>
+          </div>
+        </div>
+
+        <!-- 4×2 Repeated Modular Shelf-Tag Matrix -->
+        <section class="matrix-grid" id="matrixGrid" aria-label="Product Catalog Matrix">
+          <!-- Populated dynamically by JS with bespoke dithered inline SVGs -->
+        </section>
+      </main>
+    </div>
+
+    <!-- BOTTOM STATUS FOOTER (34px) -->
+    <footer class="statusbar">
+      <div class="status-group">
+        <span class="status-pill-sharp">CARTA 16-GRAY</span>
+        <span>MODE: <strong id="footerPolarity">INK ON PAPER</strong></span>
+        <span class="status-sep">|</span>
+        <span>PARITY: <strong>MDB ↔ ELS 100%</strong></span>
+        <span class="status-sep">|</span>
+        <span>HUB: <strong>BOG-N / MED-04</strong></span>
+      </div>
+      <div class="status-group">
+        <span>CART: <strong id="footerCartTotal">$0.00</strong></span>
+        <span class="status-sep">|</span>
+        <span>SAVED: <strong id="footerWishCount">0</strong></span>
+        <span class="status-sep">|</span>
+        <span>KEYS: <strong>[/]</strong> SEARCH · <strong>[D]</strong> NIGHT · <strong>[R]</strong> FLASH</span>
+      </div>
+    </footer>
+
+    <!-- DETAILS MODAL -->
+    <div class="overlay-backdrop" id="detailBackdrop">
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head">
+          <span id="modalHeaderSku">SPEC SHEET // VN-AUD-001</span>
+          <button class="modal-close" id="modalCloseBtn">CLOSE [ESC]</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-art" id="modalArt"></div>
+          <div class="modal-info">
+            <div style="font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3);letter-spacing:0.1em;text-transform:uppercase;" id="modalCategory">AUDIO</div>
+            <h2 class="modal-title" id="modalTitle">Product Title</h2>
+            <p class="modal-desc" id="modalDesc">Description</p>
+            <div class="modal-specs" id="modalSpecs"></div>
+            <div style="display:flex;align-items:baseline;gap:10px;padding-top:4px;">
+              <span style="font-family:var(--font-display);font-size:28px;font-weight:700;" id="modalPrice">$0.00</span>
+              <span style="font-family:var(--font-mono);font-size:11px;text-decoration:line-through;color:var(--ink-3);" id="modalWas"></span>
+            </div>
+            <div class="modal-actions">
+              <button class="btn-details" style="border:1.5px solid var(--ink);" id="modalWishBtn">Save</button>
+              <button class="btn-buy" style="border:1.5px solid var(--ink);" id="modalBuyBtn">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SLIDE DRAWER (Cart / Wishlist / Alerts) -->
+    <aside class="drawer-panel" id="drawerPanel" aria-label="Side Panel">
+      <div class="drawer-head">
+        <span id="drawerTitle">PANEL</span>
+        <button class="modal-close" style="border-color:var(--ink);color:var(--ink);" id="drawerCloseBtn">×</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-foot" id="drawerFoot"></div>
+    </aside>
+
+    <!-- TOAST -->
+    <div class="ink-toast" id="inkToast">E-INK UPDATED</div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   PRODUCT DATASET (exact 8 SKUs) + BESPOKE DITHERED E-INK SVGs
+   ===================================================================== */
+const PRODUCTS = [
+  {
+    id: 'VN-AUD-001',
+    bay: 'BAY-A1',
+    idx: '01',
+    name: 'Aether ANC Studio Headphones',
+    category: 'Audio',
+    price: 349.00,
+    wasPrice: 399.00,
+    rating: 4.9,
+    reviews: 418,
+    stock: 24,
+    desc: 'Adaptive hybrid noise cancelling, 42h battery, spatial audio.',
+    specs: { 'Driver': '40mm Titanium', 'Battery': '42h ANC On', 'Weight': '254g', 'Codec': 'LDAC / AAC' },
+    tag: 'HYB-ANC · 42H',
+    svg: `
+      <svg viewBox="0 0 280 144" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="280" height="144" fill="url(#pat-grid)"/>
+        <!-- Headband shadow depth -->
+        <path d="M88 76 C84 22, 196 22, 192 76" fill="none" stroke="var(--ink)" stroke-width="15" stroke-linecap="round"/>
+        <path d="M88 76 C84 22, 196 22, 192 76" fill="none" stroke="var(--paper)" stroke-width="11" stroke-linecap="round"/>
+        <path d="M90 66 C88 26, 192 26, 190 66" fill="none" stroke="url(#pat-bayer-2)" stroke-width="9" stroke-linecap="round"/>
+        <!-- Inner headband arch stitch ticks -->
+        <path d="M108 32 Q140 20 172 32" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+        <!-- Left & Right sliding steel yokes -->
+        <rect x="78" y="64" width="12" height="24" fill="var(--paper-alt)" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="81" y1="69" x2="87" y2="69" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="81" y1="74" x2="87" y2="74" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="81" y1="79" x2="87" y2="79" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="190" y="64" width="12" height="24" fill="var(--paper-alt)" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="193" y1="69" x2="199" y2="69" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="193" y1="74" x2="199" y2="74" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="193" y1="79" x2="199" y2="79" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Left Earcup cushion (heavy dither) & outer housing -->
+        <ellipse cx="101" cy="96" rx="18" ry="30" fill="url(#pat-bayer-4)" stroke="var(--ink)" stroke-width="1.8"/>
+        <ellipse cx="86" cy="96" rx="17" ry="29" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+        <ellipse cx="84" cy="96" rx="13" ry="23" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="1.2"/>
+        <ellipse cx="82" cy="96" rx="6" ry="11" fill="url(#pat-hatch-horiz)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Right Earcup cushion & outer housing -->
+        <ellipse cx="179" cy="96" rx="18" ry="30" fill="url(#pat-bayer-4)" stroke="var(--ink)" stroke-width="1.8"/>
+        <ellipse cx="194" cy="96" rx="17" ry="29" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+        <ellipse cx="196" cy="96" rx="13" ry="23" fill="url(#pat-bayer-3)" stroke="var(--ink)" stroke-width="1.2"/>
+        <ellipse cx="198" cy="96" rx="6" ry="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- ANC mic grille slits -->
+        <line x1="75" y1="78" x2="81" y2="78" stroke="var(--ink)" stroke-width="1.6"/>
+        <line x1="199" y1="78" x2="205" y2="78" stroke="var(--ink)" stroke-width="1.6"/>
+        <!-- Ground line & acoustic wave marks -->
+        <line x1="40" y1="131" x2="240" y2="131" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/>
+        <!-- Technical callout lines -->
+        <polyline points="56,64 42,46 14,46" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <circle cx="56" cy="64" r="1.8" fill="var(--ink)"/>
+        <text x="14" y="42" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">ANC</text>
+        <polyline points="214,88 232,68 266,68" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <circle cx="214" cy="88" r="1.8" fill="var(--ink)"/>
+        <text x="234" y="64" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">42H</text>
+        <text x="140" y="140" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="var(--ink-3)">FIG.01 · 40MM DRIVER · SPATIAL</text>
+      </svg>`
+  },
+  {
+    id: 'VN-WRB-002',
+    bay: 'BAY-A2',
+    idx: '02',
+    name: 'Chronos Titanium Smartwatch',
+    category: 'Wearables',
+    price: 599.00,
+    wasPrice: 649.00,
+    rating: 4.8,
+    reviews: 289,
+    stock: 14,
+    desc: 'Grade-5 titanium, sapphire OLED, dual-band GPS, 10-day battery.',
+    specs: { 'Case': '47mm Grade-5 Ti', 'Glass': 'Sapphire Crystal', 'Battery': '10 Days', 'GPS': 'L1+L5 Dual' },
+    tag: 'TI-5 · GPS · 10D',
+    svg: `
+      <svg viewBox="0 0 280 144" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="280" height="144" fill="url(#pat-grid)"/>
+        <!-- Top & bottom strap segments (perforated titanium/fluoro band) -->
+        <rect x="118" y="6" width="44" height="32" fill="url(#pat-hatch-horiz)" stroke="var(--ink)" stroke-width="1.6"/>
+        <rect x="128" y="14" width="24" height="5" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="128" y="25" width="24" height="5" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="118" y="102" width="44" height="28" fill="url(#pat-hatch-horiz)" stroke="var(--ink)" stroke-width="1.6"/>
+        <rect x="128" y="109" width="24" height="5" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="128" y="119" width="24" height="5" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Watch body lugs -->
+        <polygon points="109,38 171,38 179,52 179,88 171,102 109,102 101,88 101,52" fill="var(--paper-alt)" stroke="var(--ink)" stroke-width="2.2"/>
+        <!-- Action pusher left & knurled crown right -->
+        <rect x="94" y="62" width="7" height="16" fill="url(#pat-bayer-3)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="179" y="54" width="9" height="18" fill="url(#pat-hatch-horiz)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="179" y="77" width="6" height="11" fill="var(--ink)"/>
+        <!-- Bezel shaded ring -->
+        <circle cx="140" cy="70" r="31" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="1.8"/>
+        <circle cx="140" cy="70" r="26" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+        <!-- Dial markings -->
+        <circle cx="140" cy="70" r="22" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="1.5 3.8"/>
+        <line x1="140" y1="44" x2="140" y2="49" stroke="var(--ink)" stroke-width="1.8"/>
+        <line x1="140" y1="91" x2="140" y2="96" stroke="var(--ink)" stroke-width="1.8"/>
+        <line x1="114" y1="70" x2="119" y2="70" stroke="var(--ink)" stroke-width="1.8"/>
+        <line x1="161" y1="70" x2="166" y2="70" stroke="var(--ink)" stroke-width="1.8"/>
+        <!-- Digital-analog face readout -->
+        <text x="140" y="67" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700" fill="var(--ink)">10:09</text>
+        <polyline points="124,78 131,78 134,72 138,83 142,76 146,78 156,78" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+        <!-- Technical callouts -->
+        <polyline points="103,49 82,36 22,36" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <circle cx="103" cy="49" r="1.8" fill="var(--ink)"/>
+        <text x="22" y="32" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">TI-G5</text>
+        <polyline points="186,62 208,48 258,48" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <circle cx="186" cy="62" r="1.8" fill="var(--ink)"/>
+        <text x="210" y="44" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">10-DAY</text>
+        <polyline points="172,95 208,108 258,108" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <text x="210" y="104" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="700" fill="var(--ink-3)">L1+L5</text>
+        <text x="140" y="140" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="var(--ink-3)">FIG.02 · SAPPHIRE · DUAL GPS</text>
+      </svg>`
+  },
+  {
+    id: 'VN-WKS-003',
+    bay: 'BAY-A3',
+    idx: '03',
+    name: 'Kinetix 75% Mechanical Keyboard',
+    category: 'Workspace',
+    price: 189.00,
+    wasPrice: null,
+    rating: 4.9,
+    reviews: 532,
+    stock: 31,
+    desc: 'Gasket CNC aluminum, hot-swap tactile switches, rotary knob.',
+    specs: { 'Layout': '75% (81 Keys)', 'Mount': 'Silicone Gasket', 'Body': '6063 CNC Alu', 'Knob': 'Stepped Rotary' },
+    tag: 'CNC-75 · ROTARY',
+    svg: `
+      <svg viewBox="0 0 280 144" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="280" height="144" fill="url(#pat-grid)"/>
+        <!-- Outer CNC aluminum case + angled front skirt -->
+        <polygon points="24,42 256,42 264,108 16,108" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="2"/>
+        <polygon points="24,42 256,42 260,96 20,96" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+        <!-- Front chamfered lip shadow -->
+        <polygon points="20,96 260,96 264,108 16,108" fill="url(#pat-bayer-3)" stroke="var(--ink)" stroke-width="1.5"/>
+        <!-- Recessed deck tray -->
+        <rect x="29" y="48" width="222" height="43" fill="var(--paper-alt)" stroke="var(--ink)" stroke-width="1.2"/>
+        <!-- Row 1: F-Row + ESC inverted + Rotary encoder knob -->
+        <rect x="32" y="51" width="13" height="7.5" fill="var(--ink)"/>
+        <rect x="47" y="51" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="62" y="51" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="77" y="51" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="92" y="51" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="107" y="51" width="13" height="7.5" fill="url(#pat-bayer-1)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="122" y="51" width="13" height="7.5" fill="url(#pat-bayer-1)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="137" y="51" width="13" height="7.5" fill="url(#pat-bayer-1)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="152" y="51" width="13" height="7.5" fill="url(#pat-bayer-1)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="167" y="51" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="182" y="51" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="197" y="51" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="212" y="51" width="14" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Rotary Knob (top right) -->
+        <circle cx="240" cy="54" r="8" fill="url(#pat-bayer-4)" stroke="var(--ink)" stroke-width="1.6"/>
+        <circle cx="240" cy="54" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="240" y1="49" x2="240" y2="54" stroke="var(--ink)" stroke-width="1.6"/>
+        <!-- Row 2 -->
+        <rect x="32" y="60.5" width="17" height="7.5" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="51" y="60.5" width="164" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <path d="M65 60.5v7.5M79 60.5v7.5M93 60.5v7.5M107 60.5v7.5M121 60.5v7.5M135 60.5v7.5M149 60.5v7.5M163 60.5v7.5M177 60.5v7.5M191 60.5v7.5M205 60.5v7.5" stroke="var(--ink)" stroke-width="0.9"/>
+        <rect x="217" y="60.5" width="15" height="7.5" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="234" y="60.5" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Row 3 -->
+        <rect x="32" y="70" width="21" height="7.5" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="55" y="70" width="150" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <path d="M69 70v7.5M83 70v7.5M97 70v7.5M111 70v7.5M125 70v7.5M139 70v7.5M153 70v7.5M167 70v7.5M181 70v7.5M195 70v7.5" stroke="var(--ink)" stroke-width="0.9"/>
+        <!-- Enter Key Inverted -->
+        <rect x="207" y="70" width="25" height="7.5" fill="var(--ink)"/>
+        <rect x="234" y="70" width="13" height="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Row 4 Spacebar row -->
+        <rect x="32" y="79.5" width="16" height="8" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="50" y="79.5" width="16" height="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="68" y="79.5" width="16" height="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="86" y="79.5" width="90" height="8" fill="url(#pat-hatch-horiz)" stroke="var(--ink)" stroke-width="1.3"/>
+        <rect x="178" y="79.5" width="16" height="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="196" y="79.5" width="13" height="8" fill="var(--ink)"/>
+        <rect x="211" y="79.5" width="13" height="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="226" y="79.5" width="13" height="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Callout lines -->
+        <polyline points="240,46 240,26 200,26" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <text x="150" y="29" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">ROTARY</text>
+        <polyline points="38,51 38,26 78,26" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <text x="82" y="29" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">75% CNC</text>
+        <!-- USB-C notch hint -->
+        <rect x="130" y="39" width="20" height="3" fill="var(--ink)"/>
+        <text x="140" y="128" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="var(--ink-3)">FIG.03 · GASKET MOUNT · HOT-SWAP</text>
+      </svg>`
+  },
+  {
+    id: 'VN-SMH-004',
+    bay: 'BAY-A4',
+    idx: '04',
+    name: 'Lumina Ambient Desk Lamp',
+    category: 'Smart Home',
+    price: 129.00,
+    wasPrice: 149.00,
+    rating: 4.7,
+    reviews: 164,
+    stock: 19,
+    desc: 'Asymmetric LED architect light, circadian schedule, Matter.',
+    specs: { 'Lumens': '950 lm CRI 97', 'Temp': '2700K–6500K', 'Protocol': 'Matter / Thread', 'Body': 'Anodized Alu' },
+    tag: 'MATTER · CRI 97',
+    svg: `
+      <svg viewBox="0 0 280 144" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="280" height="144" fill="url(#pat-grid)"/>
+        <!-- Asymmetric dithered light beam cone -->
+        <polygon points="150,35 224,35 256,126 112,126" fill="url(#pat-bayer-2)" fill-opacity="0.72"/>
+        <polygon points="164,35 212,35 232,126 138,126" fill="url(#pat-bayer-1)"/>
+        <line x1="150" y1="35" x2="112" y2="126" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="3 3"/>
+        <line x1="224" y1="35" x2="256" y2="126" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="3 3"/>
+        <!-- Desk datum baseline -->
+        <line x1="26" y1="126" x2="258" y2="126" stroke="var(--ink)" stroke-width="1.6"/>
+        <!-- Weighted Circular Base -->
+        <polygon points="48,118 118,118 124,126 42,126" fill="url(#pat-bayer-3)" stroke="var(--ink)" stroke-width="1.8"/>
+        <ellipse cx="83" cy="118" rx="35" ry="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+        <!-- Dimmer knob on base -->
+        <rect x="97" y="111" width="12" height="6" fill="url(#pat-hatch-horiz)" stroke="var(--ink)" stroke-width="1.3"/>
+        <!-- Lower & Upper twin articulated architect arms -->
+        <line x1="74" y1="115" x2="54" y2="62" stroke="var(--ink)" stroke-width="5"/>
+        <line x1="74" y1="115" x2="54" y2="62" stroke="var(--paper)" stroke-width="1.8"/>
+        <line x1="54" y1="62" x2="146" y2="30" stroke="var(--ink)" stroke-width="5"/>
+        <line x1="54" y1="62" x2="146" y2="30" stroke="var(--paper)" stroke-width="1.8"/>
+        <!-- Interlocking Pivot Knot Joints -->
+        <circle cx="54" cy="62" r="7" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="54" cy="62" r="2.8" fill="var(--ink)"/>
+        <circle cx="146" cy="30" r="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"/>
+        <circle cx="146" cy="30" r="2.2" fill="var(--ink)"/>
+        <!-- Lamp LED Bar Head -->
+        <polygon points="142,24 234,24 230,36 144,36" fill="url(#pat-bayer-4)" stroke="var(--ink)" stroke-width="1.8"/>
+        <rect x="148" y="34" width="76" height="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="0.9"/>
+        <!-- Light ray dashes -->
+        <line x1="168" y1="44" x2="156" y2="70" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="2 3"/>
+        <line x1="188" y1="44" x2="184" y2="76" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="2 3"/>
+        <line x1="208" y1="44" x2="216" y2="70" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="2 3"/>
+        <!-- Callout -->
+        <text x="190" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">ASYMMETRIC LED · MATTER</text>
+        <text x="140" y="140" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="var(--ink-3)">FIG.04 · 2700K–6500K · CIRCADIAN</text>
+      </svg>`
+  },
+  {
+    id: 'VN-AUD-005',
+    bay: 'BAY-B1',
+    idx: '05',
+    name: 'Pulse Pro Earbuds',
+    category: 'Audio',
+    price: 219.00,
+    wasPrice: null,
+    rating: 4.6,
+    reviews: 304,
+    stock: 42,
+    desc: 'Lossless wireless earbuds, transparency mode, Qi2 case.',
+    specs: { 'Battery': '8h / 32h Case', 'Charge': 'Qi2 Magnetic', 'Water': 'IP55 Rated', 'Audio': '24-bit Lossless' },
+    tag: 'QI2 · LOSSLESS',
+    svg: `
+      <svg viewBox="0 0 280 144" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="280" height="144" fill="url(#pat-grid)"/>
+        <!-- Charging case open lid -->
+        <path d="M98 54 L98 28 Q98 18 110 18 L170 18 Q182 18 182 28 L182 54 Z" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M106 54 L106 32 Q106 26 114 26 L166 26 Q174 26 174 32 L174 54 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+        <!-- Lower case body -->
+        <rect x="94" y="54" width="92" height="58" rx="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="102" y="61" width="76" height="44" rx="10" fill="url(#pat-bayer-1)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Hinge bar & LED status dot -->
+        <rect x="122" y="51" width="36" height="6" fill="var(--ink)"/>
+        <circle cx="140" cy="83" r="14" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2.5 2"/>
+        <circle cx="140" cy="83" r="8" fill="none" stroke="var(--ink)" stroke-width="1"/>
+        <text x="140" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.5" font-weight="700" fill="var(--ink)">Qi2</text>
+        <rect x="137" y="65" width="6" height="2.5" fill="var(--ink)"/>
+        <!-- Left Earbud floating angled outside -->
+        <ellipse cx="52" cy="64" rx="15" ry="13" fill="url(#pat-bayer-3)" stroke="var(--ink)" stroke-width="1.8"/>
+        <ellipse cx="39" cy="66" rx="8" ry="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="50" y="74" width="10" height="32" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"/>
+        <line x1="53" y1="80" x2="57" y2="80" stroke="var(--ink)" stroke-width="1.2"/>
+        <line x1="53" y1="98" x2="57" y2="98" stroke="var(--ink)" stroke-width="1.2"/>
+        <!-- Right Earbud floating angled outside -->
+        <ellipse cx="228" cy="64" rx="15" ry="13" fill="url(#pat-bayer-3)" stroke="var(--ink)" stroke-width="1.8"/>
+        <ellipse cx="241" cy="66" rx="8" ry="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="220" y="74" width="10" height="32" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"/>
+        <line x1="223" y1="80" x2="227" y2="80" stroke="var(--ink)" stroke-width="1.2"/>
+        <line x1="223" y1="98" x2="227" y2="98" stroke="var(--ink)" stroke-width="1.2"/>
+        <!-- Alignment dash ticks -->
+        <line x1="68" y1="64" x2="90" y2="64" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="2 2"/>
+        <line x1="190" y1="64" x2="212" y2="64" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="2 2"/>
+        <line x1="34" y1="122" x2="246" y2="122" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/>
+        <text x="140" y="138" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="var(--ink-3)">FIG.05 · 32H CASE · TRANSPARENCY</text>
+      </svg>`
+  },
+  {
+    id: 'VN-WKS-006',
+    bay: 'BAY-B2',
+    idx: '06',
+    name: 'Vectra Precision Ergonomic Mouse',
+    category: 'Workspace',
+    price: 119.00,
+    wasPrice: null,
+    rating: 4.8,
+    reviews: 247,
+    stock: 37,
+    desc: 'Electromagnetic MagScroll wheel, 26K DPI, quiet optical clicks.',
+    specs: { 'Sensor': '26,000 DPI', 'Wheel': 'MagScroll EM', 'Switches': 'Optical Quiet', 'Weight': '96g' },
+    tag: '26K DPI · MAG',
+    svg: `
+      <svg viewBox="0 0 280 144" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="280" height="144" fill="url(#pat-grid)"/>
+        <!-- Tracking surface axis + optical crosshair -->
+        <line x1="22" y1="112" x2="258" y2="112" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="142" y1="112" x2="142" y2="126" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="142" cy="112" r="14" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="2 2"/>
+        <!-- Ergonomic Mouse Side-3/4 silhouette -->
+        <path d="M52 108 C54 78, 86 44, 136 42 C180 40, 224 62, 232 102 C233 108, 228 112, 218 112 L62 112 C54 112, 51 110, 52 108 Z"
+              fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2"/>
+        <!-- Sculpted palm shadow shading -->
+        <path d="M55 107 C60 88, 92 64, 136 62 C158 61, 180 68, 198 84 L198 110 L62 110 Z"
+              fill="url(#pat-bayer-2)"/>
+        <!-- Thumb scoop curve & side buttons -->
+        <path d="M98 94 C112 78, 146 78, 166 94" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+        <rect x="112" y="75" width="18" height="6" rx="2" fill="url(#pat-bayer-4)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="134" y="75" width="18" height="6" rx="2" fill="url(#pat-bayer-4)" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Split optical click plate seam -->
+        <path d="M168 46 C188 54, 212 72, 226 98" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+        <!-- MagScroll Electromagnetic Wheel -->
+        <rect x="172" y="42" width="22" height="14" rx="4" transform="rotate(24 183 49)" fill="url(#pat-hatch-horiz)" stroke="var(--ink)" stroke-width="1.8"/>
+        <!-- Motion tracking arrows -->
+        <line x1="238" y1="88" x2="262" y2="88" stroke="var(--ink)" stroke-width="1"/>
+        <polyline points="258,84 263,88 258,92" fill="none" stroke="var(--ink)" stroke-width="1"/>
+        <!-- Callout -->
+        <polyline points="184,41 194,24 252,24" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <circle cx="184" cy="41" r="1.8" fill="var(--ink)"/>
+        <text x="196" y="20" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">MAGSCROLL</text>
+        <polyline points="116,74 96,34 30,34" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        <text x="30" y="30" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">26K DPI</text>
+        <text x="140" y="138" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="var(--ink-3)">FIG.06 · QUIET OPTICAL · USB-C</text>
+      </svg>`
+  },
+  {
+    id: 'VN-SMH-007',
+    bay: 'BAY-B3',
+    idx: '07',
+    name: 'Nimbus Spatial Smart Speaker',
+    category: 'Smart Home',
+    price: 279.00,
+    wasPrice: 319.00,
+    rating: 4.7,
+    reviews: 141,
+    stock: 11,
+    desc: '360-degree room-calibrating speaker, woven fabric, UWB handoff.',
+    specs: { 'Drivers': '4×Array + Woofer', 'Room Cal': 'Auto-Acoustic', 'Handoff': 'UWB + AirPlay 2', 'Shell': 'Woven Acoustic' },
+    tag: '360° · UWB',
+    svg: `
+      <svg viewBox="0 0 280 144" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="280" height="144" fill="url(#pat-grid)"/>
+        <!-- 360-degree radiating acoustic rings -->
+        <ellipse cx="140" cy="68" rx="92" ry="26" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="4 3"/>
+        <ellipse cx="140" cy="68" rx="112" ry="34" fill="none" stroke="var(--ink)" stroke-width="0.7" stroke-dasharray="2 4"/>
+        <!-- Plinth base -->
+        <ellipse cx="140" cy="111" rx="43" ry="10.5" fill="url(#pat-bayer-4)" stroke="var(--ink)" stroke-width="1.8"/>
+        <!-- Speaker Cylinder Body wrapped in woven acoustic fabric -->
+        <path d="M98 34 L98 106 A42 10 0 0 0 182 106 L182 34 Z" fill="url(#pat-weave)" stroke="var(--ink)" stroke-width="2"/>
+        <!-- Cylindrical edge curvature shading (left & right dense dither) -->
+        <path d="M98 34 L116 36 L116 109 A42 10 0 0 1 98 106 Z" fill="url(#pat-bayer-3)"/>
+        <path d="M182 34 L164 36 L164 109 A42 10 0 0 0 182 106 Z" fill="url(#pat-bayer-3)"/>
+        <!-- Top rim ellipse & recessed touch control plate -->
+        <ellipse cx="140" cy="34" rx="42" ry="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+        <ellipse cx="140" cy="34" rx="28" ry="6.5" fill="url(#pat-bayer-2)" stroke="var(--ink)" stroke-width="1.2"/>
+        <!-- Micro LED touch dots -->
+        <circle cx="132" cy="34" r="1.4" fill="var(--ink)"/>
+        <circle cx="140" cy="34" r="1.4" fill="var(--ink)"/>
+        <circle cx="148" cy="34" r="1.4" fill="var(--ink)"/>
+        <!-- Horizontal fabric seam stitch -->
+        <path d="M98 56 A42 9 0 0 0 182 56" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="2 2"/>
+        <!-- Callout labels -->
+        <text x="26" y="42" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">360°</text>
+        <text x="228" y="42" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">UWB</text>
+        <text x="140" y="138" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="var(--ink-3)">FIG.07 · ROOM-CALIBRATING · WOVEN</text>
+      </svg>`
+  },
+  {
+    id: 'VN-ACC-008',
+    bay: 'BAY-B4',
+    idx: '08',
+    name: 'Atlas Mag-Latch Laptop Sleeve',
+    category: 'Accessories',
+    price: 79.00,
+    wasPrice: null,
+    rating: 4.8,
+    reviews: 193,
+    stock: 56,
+    desc: 'Weather-resistant Cordura sleeve, magnetic closure, 14"-16".',
+    specs: { 'Material': '1000D Cordura', 'Fit': '14" – 16" Laptop', 'Closure': 'Auto Mag-Latch', 'Lining': 'Micro-Fleece' },
+    tag: 'CORDURA · 14–16"',
+    svg: `
+      <svg viewBox="0 0 280 144" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="280" height="144" fill="url(#pat-grid)"/>
+        <!-- Slightly pulled-out laptop chassis corner behind sleeve -->
+        <polygon points="56,22 214,16 214,96 56,102" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"/>
+        <rect x="64" y="25" width="142" height="15" fill="url(#pat-hatch-horiz)" stroke="var(--ink)" stroke-width="0.9"/>
+        <!-- Main Cordura Sleeve Body -->
+        <polygon points="44,44 226,44 234,112 36,112" fill="url(#pat-weave)" stroke="var(--ink)" stroke-width="2.2"/>
+        <!-- Perimeter stitch line -->
+        <polygon points="50,50 220,50 227,106 43,106" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="3 2.5"/>
+        <!-- Diagonal Mag-Latch envelope flap -->
+        <polygon points="44,44 226,44 135,84" fill="var(--paper-alt)" stroke="var(--ink)" stroke-width="2"/>
+        <polygon points="56,48 214,48 135,79" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+        <!-- Central Magnetic Knot Clasp Badge -->
+        <rect x="123" y="72" width="24" height="24" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M128 80 L128 77 L137 77 L137 86 L132 86" stroke="var(--ink)" stroke-width="1.6" fill="none"/>
+        <path d="M142 88 L142 91 L133 91 L133 82 L138 82" stroke="var(--ink)" stroke-width="1.6" fill="none"/>
+        <!-- Side woven pull-tab -->
+        <rect x="228" y="66" width="14" height="16" fill="url(#pat-bayer-4)" stroke="var(--ink)" stroke-width="1.5"/>
+        <!-- Dimension drafting ticks (14"–16") -->
+        <line x1="36" y1="122" x2="234" y2="122" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="36" y1="118" x2="36" y2="126" stroke="var(--ink)" stroke-width="1.2"/>
+        <line x1="234" y1="118" x2="234" y2="126" stroke="var(--ink)" stroke-width="1.2"/>
+        <rect x="111" y="116" width="48" height="12" fill="var(--paper)"/>
+        <text x="135" y="125" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="var(--ink)">14"–16"</text>
+        <text x="140" y="139" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.2" fill="var(--ink-3)">FIG.08 · 1000D CORDURA · MAG-LATCH</text>
+      </svg>`
+  }
+];
+
+const CATEGORIES = ['All', 'Audio', 'Wearables', 'Workspace', 'Smart Home', 'Accessories'];
+
+const SYSTEM_ALERTS = [
+  { id: 1, time: '12:24', tag: 'ELS', msg: 'Elasticsearch index parity verified across 8 SKUs (BOG-N).' },
+  { id: 2, time: '11:48', tag: 'STK', msg: 'Nimbus Spatial Smart Speaker down to 11 units in Bay B3.' },
+  { id: 3, time: '09:15', tag: 'FCM', msg: 'Push relay certificate rotated. Latency holding under 18ms.' }
+];
+
+/* Application State */
+const state = {
+  category: 'All',
+  search: '',
+  priceFilter: 'all',
+  inStockOnly: true,
+  sort: 'featured',
+  cart: {},        // { skuId: qty }
+  wishlist: new Set(),
+  drawer: null,    // 'cart' | 'wishlist' | 'alerts' | null
+  darkMode: false
+};
+
+/* Helpers */
+const fmtMoney = (n) => '$' + n.toFixed(2);
+const stockBarsHTML = (qty) => {
+  const filled = qty >= 35 ? 4 : qty >= 20 ? 3 : qty >= 12 ? 2 : 1;
+  let bars = '';
+  const heights = [3, 5, 6.5, 8];
+  for (let i = 0; i < 4; i++) {
+    bars += `<i class="${i < filled ? '' : 'off'}" style="height:${heights[i]}px"></i>`;
+  }
+  return `<span class="stock-bars">${bars}</span>`;
+};
+
+function triggerInkFlash(labelText) {
+  const flash = document.getElementById('inkFlash');
+  flash.classList.remove('active');
+  void flash.offsetWidth;
+  flash.classList.add('active');
+  if (labelText) showToast(labelText);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('inkToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+/* Render Vertical Category Index Rail */
+function renderCategoryRail() {
+  const rail = document.getElementById('catRail');
+  rail.innerHTML = CATEGORIES.map(cat => {
+    const count = cat === 'All'
+      ? PRODUCTS.length
+      : PRODUCTS.filter(p => p.category === cat).length;
+    const isActive = state.category === cat;
+    return `
+      <button class="cat-tab ${isActive ? 'active' : ''}" data-cat="${cat}" title="Filter: ${cat}">
+        <span class="cat-vertical-label">${cat}</span>
+        <span class="cat-count">${count}</span>
+      </button>
+    `;
+  }).join('');
+
+  rail.querySelectorAll('.cat-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.category = btn.dataset.cat;
+      renderCategoryRail();
+      renderMatrix();
+      triggerInkFlash(`FILTER // ${state.category.toUpperCase()}`);
+    });
+  });
+}
+
+/* Compute filtered & sorted products */
+function getFilteredProducts() {
+  const q = state.search.trim().toLowerCase();
+  let list = PRODUCTS.filter(p => {
+    if (state.category !== 'All' && p.category !== state.category) return false;
+    if (state.inStockOnly && p.stock <= 0) return false;
+    if (state.priceFilter === 'under150' && p.price >= 150) return false;
+    if (state.priceFilter === '150to300' && (p.price < 150 || p.price > 300)) return false;
+    if (state.priceFilter === 'over300' && p.price <= 300) return false;
+    if (q) {
+      const hay = `${p.name} ${p.id} ${p.category} ${p.desc} ${p.tag}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  switch (state.sort) {
+    case 'price-asc':  list.sort((a, b) => a.price - b.price); break;
+    case 'price-desc': list.sort((a, b) => b.price - a.price); break;
+    case 'rating-desc':list.sort((a, b) => b.rating - a.rating); break;
+    case 'stock-desc': list.sort((a, b) => b.stock - a.stock); break;
+    default:           list.sort((a, b) => a.idx.localeCompare(b.idx));
+  }
+  return list;
+}
+
+/* Render 4×2 Repeated Modular Shelf-Tag Matrix */
+function renderMatrix() {
+  const grid = document.getElementById('matrixGrid');
+  const items = getFilteredProducts();
+
+  document.getElementById('resultCount').textContent =
+    `${String(items.length).padStart(2, '0')} / 08 SKUS`;
+
+  const hasFilters = state.category !== 'All' || state.search.trim() !== '' || state.priceFilter !== 'all' || !state.inStockOnly;
+  document.getElementById('resetFiltersBtn').classList.toggle('visible', hasFilters);
+  document.getElementById('activeScopeNote').textContent =
+    state.category === 'All'
+      ? 'ALL BAYS · RIVAL SYNC: MDB ↔ ELS'
+      : `${state.category.toUpperCase()} BAY · RIVAL SYNC: MDB ↔ ELS`;
+
+  if (items.length === 0) {
+    grid.classList.add('empty-state');
+    grid.innerHTML = `
+      <div class="empty-notice">
+        <h3>NO MATCHING SHELF TAGS</h3>
+        <p>Query returned 0 modules from Elasticsearch index.</p>
+        <button class="btn-buy" style="height:34px;padding:0 18px;margin:0 auto;" onclick="resetAllFilters()">Reset All Filters</button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.classList.remove('empty-state');
+  grid.innerHTML = items.map(p => {
+    const saved = state.wishlist.has(p.id);
+    const saveAmt = p.wasPrice ? Math.round(p.wasPrice - p.price) : 0;
+    return `
+      <article class="shelf-card" data-id="${p.id}">
+        <!-- Interlocking corner registration tick -->
+        <svg class="knot-corner" viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M10 0 H4 V4 H0" fill="none" stroke="var(--ink)" stroke-width="0.9"/>
+        </svg>
+
+        <!-- Vertical SKU Spine -->
+        <div class="card-spine">
+          <span class="spine-idx">${p.idx}</span>
+          <span class="spine-sku">${p.id}</span>
+          <span class="spine-bay">${p.bay}</span>
+        </div>
+
+        <!-- Main Shelf-Tag Face -->
+        <div class="card-face">
+          <!-- 1. Category / Rating / Stock -->
+          <div class="card-meta-bar">
+            <span class="meta-cat">${p.category}</span>
+            <div class="meta-right">
+              <span class="meta-rating">★${p.rating.toFixed(1)} <span>(${p.reviews})</span></span>
+              <span class="stock-chip">${stockBarsHTML(p.stock)}${p.stock} STK</span>
+            </div>
+          </div>
+
+          <!-- 2. Dithered E-Ink Technical Line Drawing -->
+          <div class="art-chamber">
+            <span class="art-reg-tick tl">+</span>
+            <span class="art-reg-tick tr">${p.bay}</span>
+            <span class="art-reg-tick bl">+</span>
+            ${p.svg}
+          </div>
+
+          <!-- 3. Product Name & Short Description -->
+          <div class="card-copy">
+            <h3 class="card-title" title="${p.name}">${p.name}</h3>
+            <p class="card-desc">${p.desc}</p>
+          </div>
+
+          <!-- 4. Shelf-Tag Price Band + Wishlist Toggle -->
+          <div class="card-price-band">
+            <div class="price-left">
+              <div class="price-top-line">
+                ${p.wasPrice
+                  ? `<span class="price-was">${fmtMoney(p.wasPrice)}</span><span class="price-save">−$${saveAmt}</span>`
+                  : `<span class="price-list-lbl">LIST PRICE · STD</span>`
+                }
+              </div>
+              <div class="price-main-row">
+                <span class="price-current">${fmtMoney(p.price)}</span>
+                <span class="price-currency">USD</span>
+              </div>
+            </div>
+            <button class="wish-btn ${saved ? 'saved' : ''}" data-action="wish" data-id="${p.id}" title="${saved ? 'Remove from Wishlist' : 'Save to Wishlist'}">
+              <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
+              <span>${saved ? 'SAVED' : 'SAVE'}</span>
+            </button>
+          </div>
+
+          <!-- 5. Action Keybar -->
+          <div class="card-actions">
+            <button class="btn-details" data-action="details" data-id="${p.id}">Details</button>
+            <button class="btn-buy" data-action="buy" data-id="${p.id}">Buy Now</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('[data-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === 'details') openDetailModal(id);
+      if (action === 'buy') addToCart(id);
+      if (action === 'wish') toggleWishlist(id);
+    });
+  });
+}
+
+/* Badges & Footer Updates */
+function updateCounters() {
+  let cartCount = 0;
+  let cartTotal = 0;
+  for (const [id, qty] of Object.entries(state.cart)) {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (p) {
+      cartCount += qty;
+      cartTotal += p.price * qty;
+    }
+  }
+  const wishCount = state.wishlist.size;
+
+  const cb = document.getElementById('cartBadge');
+  cb.textContent = cartCount;
+  cb.classList.toggle('zero', cartCount === 0);
+
+  const wb = document.getElementById('wishBadge');
+  wb.textContent = wishCount;
+  wb.classList.toggle('zero', wishCount === 0);
+
+  document.getElementById('footerCartTotal').textContent = fmtMoney(cartTotal);
+  document.getElementById('footerWishCount').textContent = wishCount;
+}
+
+function addToCart(id) {
+  state.cart[id] = (state.cart[id] || 0) + 1;
+  updateCounters();
+  const p = PRODUCTS.find(x => x.id === id);
+  showToast(`ADDED // ${p.id} TO CART`);
+  if (state.drawer === 'cart') renderDrawer();
+}
+
+function toggleWishlist(id) {
+  if (state.wishlist.has(id)) {
+    state.wishlist.delete(id);
+    showToast(`REMOVED // ${id}`);
+  } else {
+    state.wishlist.add(id);
+    showToast(`SAVED // ${id} TO WISHLIST`);
+  }
+  updateCounters();
+  renderMatrix();
+  if (state.drawer === 'wishlist') renderDrawer();
+}
+
+function resetAllFilters() {
+  state.category = 'All';
+  state.search = '';
+  state.priceFilter = 'all';
+  state.inStockOnly = true;
+  state.sort = 'featured';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').classList.remove('visible');
+  document.getElementById('sortSelect').value = 'featured';
+  document.getElementById('inStockBtn').classList.add('active');
+  document.querySelectorAll('#priceSeg .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.price === 'all');
+  });
+  renderCategoryRail();
+  renderMatrix();
+  triggerInkFlash('FILTERS CLEARED');
+}
+
+/* Details Spec Sheet Modal */
+let modalProductId = null;
+function openDetailModal(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  modalProductId = id;
+  document.getElementById('modalHeaderSku').textContent = `SPEC SHEET // ${p.id} · ${p.bay}`;
+  document.getElementById('modalArt').innerHTML = p.svg;
+  document.getElementById('modalCategory').textContent = `${p.category} · ★ ${p.rating.toFixed(1)} (${p.reviews} REVIEWS) · ${p.stock} IN STOCK`;
+  document.getElementById('modalTitle').textContent = p.name;
+  document.getElementById('modalDesc').textContent = p.desc;
+  document.getElementById('modalPrice').textContent = fmtMoney(p.price);
+  document.getElementById('modalWas').textContent = p.wasPrice ? `was ${fmtMoney(p.wasPrice)}` : '';
+  document.getElementById('modalSpecs').innerHTML = Object.entries(p.specs)
+    .map(([k, v]) => `<div class="modal-spec-row"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  document.getElementById('modalWishBtn').textContent = state.wishlist.has(id) ? 'Saved' : 'Save';
+  document.getElementById('detailBackdrop').classList.add('open');
+}
+
+function closeDetailModal() {
+  document.getElementById('detailBackdrop').classList.remove('open');
+  modalProductId = null;
+}
+
+/* Side Drawer (Cart / Wishlist / Alerts) */
+function openDrawer(type) {
+  if (state.drawer === type) {
+    closeDrawer();
+    return;
+  }
+  state.drawer = type;
+  document.getElementById('openCartBtn').classList.toggle('active', type === 'cart');
+  document.getElementById('openWishlistBtn').classList.toggle('active', type === 'wishlist');
+  document.getElementById('openAlertsBtn').classList.toggle('active', type === 'alerts');
+  document.getElementById('drawerPanel').classList.add('open');
+  renderDrawer();
+}
+
+function closeDrawer() {
+  state.drawer = null;
+  document.getElementById('drawerPanel').classList.remove('open');
+  document.getElementById('openCartBtn').classList.remove('active');
+  document.getElementById('openWishlistBtn').classList.remove('active');
+  document.getElementById('openAlertsBtn').classList.remove('active');
+}
+
+function renderDrawer() {
+  const title = document.getElementById('drawerTitle');
+  const body = document.getElementById('drawerBody');
+  const foot = document.getElementById('drawerFoot');
+
+  if (state.drawer === 'cart') {
+    title.textContent = 'SHOPPING CART // LOCAL';
+    const entries = Object.entries(state.cart);
+    if (entries.length === 0) {
+      body.innerHTML = `<div style="padding:20px;font-family:var(--font-mono);font-size:11px;color:var(--ink-3);text-align:center;border:1px dashed var(--ink-rule);">Cart is empty. Click Buy Now on any module.</div>`;
+      foot.innerHTML = `<div class="drawer-total"><span>SUBTOTAL</span><span>$0.00</span></div>`;
+      return;
+    }
+    let total = 0;
+    body.innerHTML = entries.map(([id, qty]) => {
+      const p = PRODUCTS.find(x => x.id === id);
+      total += p.price * qty;
+      return `
+        <div class="drawer-item">
+          <div class="drawer-item-top"><span>${p.name}</span><span>${fmtMoney(p.price * qty)}</span></div>
+          <div class="drawer-item-meta">
+            <span>${p.id} · ${fmtMoney(p.price)} ea</span>
+            <div class="qty-ctrl">
+              <button onclick="chgQty('${id}',-1)">−</button>
+              <span>${qty}</span>
+              <button onclick="chgQty('${id}',1)">+</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    foot.innerHTML = `
+      <div class="drawer-total"><span>SUBTOTAL</span><span>${fmtMoney(total)}</span></div>
+      <button class="btn-buy" style="height:36px;width:100%;" onclick="checkoutDemo()">Complete Order</button>
+    `;
+  } else if (state.drawer === 'wishlist') {
+    title.textContent = 'SAVED WISHLIST';
+    if (state.wishlist.size === 0) {
+      body.innerHTML = `<div style="padding:20px;font-family:var(--font-mono);font-size:11px;color:var(--ink-3);text-align:center;border:1px dashed var(--ink-rule);">No saved items yet. Click SAVE on any shelf tag.</div>`;
+      foot.innerHTML = '';
+      return;
+    }
+    body.innerHTML = [...state.wishlist].map(id => {
+      const p = PRODUCTS.find(x => x.id === id);
+      return `
+        <div class="drawer-item">
+          <div class="drawer-item-top"><span>${p.name}</span><span>${fmtMoney(p.price)}</span></div>
+          <div class="drawer-item-meta">
+            <span>${p.id} · ${p.stock} in stock</span>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-details" style="border:1px solid var(--ink);padding:2px 7px;font-size:9px;" onclick="toggleWishlist('${id}')">Drop</button>
+              <button class="btn-buy" style="padding:2px 7px;font-size:9px;" onclick="addToCart('${id}')">+Cart</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    foot.innerHTML = '';
+  } else if (state.drawer === 'alerts') {
+    title.textContent = 'SYSTEM TELEMETRY LOG';
+    body.innerHTML = SYSTEM_ALERTS.map(a => `
+      <div class="drawer-item">
+        <div class="drawer-item-top" style="font-family:var(--font-mono);font-size:10.5px;"><span>[${a.tag}]</span><span>${a.time} COT</span></div>
+        <div style="font-size:11px;color:var(--ink-2);line-height:1.35;">${a.msg}</div>
+      </div>
+    `).join('');
+    foot.innerHTML = `<button class="btn-details" style="border:1.5px solid var(--ink);height:30px;width:100%;" onclick="closeDrawer()">Acknowledge</button>`;
+  }
+}
+
+window.chgQty = (id, delta) => {
+  const next = (state.cart[id] || 0) + delta;
+  if (next <= 0) delete state.cart[id];
+  else state.cart[id] = next;
+  updateCounters();
+  renderDrawer();
+};
+window.checkoutDemo = () => {
+  state.cart = {};
+  updateCounters();
+  renderDrawer();
+  triggerInkFlash('ORDER QUEUED · DISPATCH BOG-N');
+};
+window.resetAllFilters = resetAllFilters;
+
+/* Dark Mode Toggle (Inverted E-Ink Night Polarity) */
+function toggleDarkMode() {
+  state.darkMode = !state.darkMode;
+  document.documentElement.setAttribute('data-theme', state.darkMode ? 'night' : 'paper');
+  document.getElementById('themeLabel').textContent = state.darkMode ? 'Paper' : 'Night';
+  document.getElementById('footerPolarity').textContent = state.darkMode ? 'PAPER ON INK (NIGHT)' : 'INK ON PAPER';
+  triggerInkFlash(state.darkMode ? 'POLARITY // INVERTED NIGHT' : 'POLARITY // REFLECTIVE PAPER');
+}
+
+/* Reindex Elasticsearch Action */
+function triggerReindex() {
+  const dot = document.getElementById('esDot');
+  const status = document.getElementById('esStatus');
+  const label = document.getElementById('syncLabel');
+  dot.classList.add('syncing');
+  status.textContent = 'REINDEXING...';
+  label.textContent = 'INDEXING';
+  triggerInkFlash('ELASTICSEARCH // REINDEX STARTED');
+
+  setTimeout(() => {
+    dot.classList.remove('syncing');
+    status.textContent = 'SYNC 8/8 · 3ms';
+    label.textContent = '16-G SYNC';
+    showToast('REINDEX COMPLETE // 8/8 PARITY');
+  }, 900);
+}
+
+/* Event Wiring */
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  state.search = e.target.value;
+  document.getElementById('searchClear').classList.toggle('visible', state.search.length > 0);
+  renderMatrix();
+});
+document.getElementById('searchClear').addEventListener('click', () => {
+  state.search = '';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').classList.remove('visible');
+  renderMatrix();
+});
+document.querySelectorAll('#priceSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.priceFilter = btn.dataset.price;
+    document.querySelectorAll('#priceSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMatrix();
+    triggerInkFlash(`PRICE // ${btn.textContent.toUpperCase()}`);
+  });
+});
+document.getElementById('inStockBtn').addEventListener('click', (e) => {
+  state.inStockOnly = !state.inStockOnly;
+  e.currentTarget.classList.toggle('active', state.inStockOnly);
+  renderMatrix();
+});
+document.getElementById('sortSelect').addEventListener('change', (e) => {
+  state.sort = e.target.value;
+  renderMatrix();
+});
+document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
+document.getElementById('wipeBtn').addEventListener('click', () => triggerInkFlash('PANEL WAVEFORM REFRESHED'));
+document.getElementById('reindexBtn').addEventListener('click', triggerReindex);
+document.getElementById('themeToggleBtn').addEventListener('click', toggleDarkMode);
+document.getElementById('openCartBtn').addEventListener('click', () => openDrawer('cart'));
+document.getElementById('openWishlistBtn').addEventListener('click', () => openDrawer('wishlist'));
+document.getElementById('openAlertsBtn').addEventListener('click', () => openDrawer('alerts'));
+document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+
+document.getElementById('modalCloseBtn').addEventListener('click', closeDetailModal);
+document.getElementById('detailBackdrop').addEventListener('click', (e) => {
+  if (e.target.id === 'detailBackdrop') closeDetailModal();
+});
+document.getElementById('modalBuyBtn').addEventListener('click', () => {
+  if (modalProductId) addToCart(modalProductId);
+});
+document.getElementById('modalWishBtn').addEventListener('click', () => {
+  if (modalProductId) {
+    toggleWishlist(modalProductId);
+    document.getElementById('modalWishBtn').textContent = state.wishlist.has(modalProductId) ? 'Saved' : 'Save';
+  }
+});
+
+/* Keyboard Shortcuts */
+document.addEventListener('keydown', (e) => {
+  const inInput = document.activeElement.tagName === 'INPUT';
+  if (e.key === '/' && !inInput) {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  } else if (e.key === 'Escape') {
+    closeDetailModal();
+    closeDrawer();
+    if (inInput) document.getElementById('searchInput').blur();
+  } else if ((e.key === 'd' || e.key === 'D') && !inInput) {
+    toggleDarkMode();
+  } else if ((e.key === 'r' || e.key === 'R') && !inInput) {
+    triggerInkFlash('PANEL WAVEFORM REFRESHED');
+  }
+});
+
+/* Init */
+renderCategoryRail();
+renderMatrix();
+updateCounters();
+if (window.location.hash === '#night') toggleDarkMode();
+</script>
+</body>
+</html>

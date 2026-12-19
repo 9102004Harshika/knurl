@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Orders &amp; Receipts — VersionNext Commerce</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#4F46E5",
+            "background-light": "#f6f6f8",
+            "background-dark": "#121121",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Public Sans', sans-serif;
+    }
+    .font-mono-id {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-slate-900 min-h-screen flex flex-col antialiased selection:bg-primary/15 selection:text-primary">
+<!-- TopNavBar -->
+<header class="sticky top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-6">
+<a class="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2 shrink-0" href="#">
+<span class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-lg">deployed_code</span>
+</span>
+<span>VersionNext Commerce</span>
+</a>
+<div class="hidden lg:flex items-center relative w-64">
+<span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 pointer-events-none">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-100/80 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Search catalog..." type="text"/>
+</div>
+</div>
+<!-- Center: Navigation Links -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-sm text-slate-600 hover:text-slate-900 py-1 transition-all duration-200" href="#">Shop</a>
+<a class="text-sm text-primary font-semibold border-b-2 border-primary pb-1 transition-all duration-200" href="#">Orders</a>
+<a class="text-sm text-slate-600 hover:text-slate-900 py-1 transition-all duration-200" href="#">Push Console</a>
+</nav>
+<!-- Right: Trailing Icon Actions -->
+<div class="flex items-center gap-1.5">
+<button aria-label="notifications" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95 relative" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2 right-2"></span>
+</button>
+<button aria-label="dark_mode" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">dark_mode</span>
+</button>
+<button aria-label="favorite" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+<button aria-label="shopping_cart" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95 relative" type="button">
+<span class="material-symbols-outlined text-xl">shopping_cart</span>
+<span class="text-[10px] font-bold bg-primary text-white rounded-full px-1.5 py-0.5 absolute -top-0.5 -right-0.5 leading-none">2</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 space-y-6">
+<!-- Page Header -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<div class="flex items-center gap-2.5 mb-1.5">
+<h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Orders &amp; Receipts</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Live Sync
+          </span>
+</div>
+<p class="text-sm text-slate-500">Track real-time fulfillment, download itemized receipts, and inspect notification delivery telemetry.</p>
+</div>
+<!-- Right-aligned action buttons -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95 shadow-sm" onclick="showToast('Exported 4 orders to CSV')" type="button">
+<span class="material-symbols-outlined text-base text-slate-500">download</span>
+<span>Export CSV</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95 shadow-sm" onclick="showToast('Exported 4 orders to JSON')" type="button">
+<span class="material-symbols-outlined text-base text-slate-500">data_object</span>
+<span>Export JSON</span>
+</button>
+</div>
+</section>
+<!-- Search & Filter Bar -->
+<section class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="relative flex-1 max-w-md">
+<span class="material-symbols-outlined text-slate-400 text-xl absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all" id="orderSearchInput" placeholder="Search by Order ID or email..." type="text"/>
+</div>
+<div class="flex flex-wrap items-center gap-2" id="statusFilterGroup">
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white shadow-sm transition-all" data-status="All" type="button">All</button>
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all" data-status="Confirmed" type="button">Confirmed</button>
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all" data-status="Processing" type="button">Processing</button>
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all" data-status="Shipped" type="button">Shipped</button>
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all" data-status="Delivered" type="button">Delivered</button>
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all" data-status="Cancelled" type="button">Cancelled</button>
+</div>
+</section>
+<!-- Stacked Order Cards -->
+<section class="space-y-4" id="ordersContainer">
+<!-- Order Card 1: Confirmed -->
+<article class="order-card bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md hover:border-slate-300 transition-all" data-email="elena.vance@versionnext.dev" data-order-id="ORD-20261219-4821" data-status="Confirmed">
+<!-- Top Row -->
+<div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+<div class="flex flex-wrap items-center gap-3">
+<span class="font-mono-id text-sm font-semibold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-md">ORD-20261219-4821</span>
+<span class="text-xs text-slate-500">Dec 19, 2026 · 14:32 UTC</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-primary border border-indigo-200">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              Confirmed
+            </span>
+</div>
+<div class="flex items-center gap-2 text-sm">
+<span class="font-medium text-slate-900">Elena Vance</span>
+<span class="text-slate-300">·</span>
+<span class="text-slate-500">elena.vance@versionnext.dev</span>
+</div>
+</div>
+<!-- Middle Row -->
+<div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-lg p-2 pr-3">
+<img class="w-11 h-11 rounded-md object-cover bg-white border border-slate-200" data-alt="Minimalist matte black mechanical keyboard with subtle indigo keycap accents on a clean white studio surface, soft diffused lighting, modern high-craft e-commerce product photography, crisp shadows, light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqbQI9n6QvSY-N3-HjxamccWe4MnK_xvsXKwJklQXqPSt72K21fmhExANZUPEx73JOuJSYLkgM_Hcx43AsEK9Y2gyh6uleVlFWyjUb9Kk72ieswTLjBt0pr_8PurwsLOXB2_lb-9Xg-by8_Y_2QFWxUlGfMRjn1dASb4wgs_VCt3T5ZP6uydgM271xYoV8XY-NiZCK2WjUByKpxQV_BLjDkF276XO32EgGYYgEuwjY5wT5dUfWK45d53IMZic"/>
+<div>
+<p class="text-xs font-semibold text-slate-800">Keychron Q1 Pro</p>
+<p class="text-xs text-slate-500 tabular-nums">×1 · $199.00</p>
+</div>
+</div>
+<div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-lg p-2 pr-3">
+<img class="w-11 h-11 rounded-md object-cover bg-white border border-slate-200" data-alt="Sleek anodized aluminum studio monitor display with ultra-thin bezels on a pristine white desk, soft studio lighting, modern developer hardware showcase aesthetic, clean neutral palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHWW6HdCzuyZsUvSzVKx11PyapZlGkjVOlQWe9jXKwuhH_-0UuCmjDuCdUmPJ-tuptL-Uk5w9rodX_NgfgwChH27CTsc_iQrQyKUZeoV-NvoSJfwOwLD1i1iIqLx7o4bxjGAPVVtYOikBPpYQ8B4tLjt1XcaM-zRLpqjSDNhfxS5div4wjwNgzrJzyZn3cMy2UA-OOtGQfbdDTr-SDU5aGAU2VMLBx3Ur7LJ_kAoCQ0xhw1q72CLSLdVwePoU"/>
+<div>
+<p class="text-xs font-semibold text-slate-800">Studio Display 27"</p>
+<p class="text-xs text-slate-500 tabular-nums">×1 · $819.82</p>
+</div>
+</div>
+</div>
+<!-- Delivery Status Pills -->
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+              Web Notification: Delivered
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+<span class="material-symbols-outlined text-sm">bolt</span>
+              FCM Push: Mock
+            </span>
+</div>
+</div>
+<!-- Bottom Row -->
+<div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-baseline gap-2">
+<span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Total</span>
+<span class="text-lg font-bold text-slate-900 tabular-nums">$1,018.82</span>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95" onclick="showToast('Downloading receipt for ORD-20261219-4821')" type="button">
+<span class="material-symbols-outlined text-base text-slate-500">receipt_long</span>
+              Download Receipt
+            </button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-all active:scale-95" onclick="showToast('Cancellation requested for ORD-20261219-4821')" type="button">
+              Cancel Order
+            </button>
+</div>
+</div>
+</article>
+<!-- Order Card 2: Shipped -->
+<article class="order-card bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md hover:border-slate-300 transition-all" data-email="m.chen@acmelabs.io" data-order-id="ORD-20261219-4820" data-status="Shipped">
+<div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+<div class="flex flex-wrap items-center gap-3">
+<span class="font-mono-id text-sm font-semibold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-md">ORD-20261219-4820</span>
+<span class="text-xs text-slate-500">Dec 19, 2026 · 11:15 UTC</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+              Shipped
+            </span>
+</div>
+<div class="flex items-center gap-2 text-sm">
+<span class="font-medium text-slate-900">Marcus Chen</span>
+<span class="text-slate-300">·</span>
+<span class="text-slate-500">m.chen@acmelabs.io</span>
+</div>
+</div>
+<div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-lg p-2 pr-3">
+<img class="w-11 h-11 rounded-md object-cover bg-white border border-slate-200" data-alt="Ergonomic wireless vertical mouse in matte slate gray on a bright minimalist white surface, soft studio lighting, crisp modern tech hardware photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAijVDGOERXsOTJRCRGSUUj8icQEz3jrvqCEDGaV121xt7F-JMzZ8XM50kTSNNbtBYeXUd2u7pgeTn7AZbY3XBqo3OEn1a_fTZZQPhGMcqo9IAUzgvBARETMpKhbTSIxBtM57YbrIKRHEs661a9lQDNNywWqvRoz5kO-tVSmjGdSMSbeAazOCkzvUu3GOZ6HUI5tChtHK4yffVEvTrYrxvp7gVh0OZsm_NMXgqeZqn_RwES9tf9gYIBVOf4Wxc"/>
+<div>
+<p class="text-xs font-semibold text-slate-800">MX Master 3S</p>
+<p class="text-xs text-slate-500 tabular-nums">×2 · $99.50</p>
+</div>
+</div>
+<div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-lg p-2 pr-3">
+<img class="w-11 h-11 rounded-md object-cover bg-white border border-slate-200" data-alt="Compact anodized aluminum Thunderbolt 4 dock hub with braided USB-C cable on a clean white studio desk, high-key lighting, modern e-commerce product shot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQMRmuW7yvPyhRn9k_Bi8Rw7O6zXYIviXWC8_zgefP5ULQ4vf5FwbJwcceF4Pl05xmKUN_IKIMBAndAyzDnM-YZAi1RHV6nKH9TyIahJRyanU1RI7XYDok07aIbZUi6b_Wpj8b_as9kKIqb26YDq9Rg_QAI6n1Ke8RcG1xU5-0Cw2-0ApMFox9Xn8AcqjE6dUPzueg4XeCC3dog8y1YdNWT-B3sIVGRaQ8AFqpDeA4pRuq3l3zNZ-enM1VGlg"/>
+<div>
+<p class="text-xs font-semibold text-slate-800">CalDigit TS4 Dock</p>
+<p class="text-xs text-slate-500 tabular-nums">×1 · $290.00</p>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+              Web Notification: Delivered
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-sm">notifications_active</span>
+              FCM Push: Live
+            </span>
+</div>
+</div>
+<div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-baseline gap-2">
+<span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Total</span>
+<span class="text-lg font-bold text-slate-900 tabular-nums">$489.00</span>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95" onclick="showToast('Downloading receipt for ORD-20261219-4820')" type="button">
+<span class="material-symbols-outlined text-base text-slate-500">receipt_long</span>
+              Download Receipt
+            </button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-all active:scale-95" onclick="showToast('Cannot cancel shipped order ORD-20261219-4820')" type="button">
+              Cancel Order
+            </button>
+</div>
+</div>
+</article>
+<!-- Order Card 3: Delivered -->
+<article class="order-card bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md hover:border-slate-300 transition-all" data-email="sofia@studio-alvarez.com" data-order-id="ORD-20261219-4819" data-status="Delivered">
+<div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+<div class="flex flex-wrap items-center gap-3">
+<span class="font-mono-id text-sm font-semibold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-md">ORD-20261219-4819</span>
+<span class="text-xs text-slate-500">Dec 18, 2026 · 19:04 UTC</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Delivered
+            </span>
+</div>
+<div class="flex items-center gap-2 text-sm">
+<span class="font-medium text-slate-900">Sofia Alvarez</span>
+<span class="text-slate-300">·</span>
+<span class="text-slate-500">sofia@studio-alvarez.com</span>
+</div>
+</div>
+<div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-lg p-2 pr-3">
+<img class="w-11 h-11 rounded-md object-cover bg-white border border-slate-200" data-alt="Minimalist studio noise-cancelling over-ear headphones in brushed silver and matte white on a clean light-mode background, soft studio lighting, high-craft product photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDG_KiPzVzNbmkuaflUJXhZoq21SSBbArr5XISOR0N9sAY2TsReWnExXuCpYTmrjnjmQ6HepU0TPGjBykE-DiYG3WjDF9-NZ3o35VwpQ9biQ2w2FueV_04KUf94EiBXoT0IFimR2m7dcbih8WWLo1mB-u9OlAny7eFH6JY01yh3xQLYbPW4wcgKPIlc_ApeBJjMsAczGCuL_7hm-MK9jaZx6o4sKB-NNO6XKdJthIiHzzaeFBuAfudwulaX7XA"/>
+<div>
+<p class="text-xs font-semibold text-slate-800">AirPods Max</p>
+<p class="text-xs text-slate-500 tabular-nums">×1 · $549.00</p>
+</div>
+</div>
+<div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-lg p-2 pr-3">
+<img class="w-11 h-11 rounded-md object-cover bg-white border border-slate-200" data-alt="Modern ergonomic mesh office chair in charcoal and polished aluminum on a crisp white studio backdrop, soft diffused lighting, clean architectural e-commerce aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDo06_A6GwZEMYHtocM3WFQpCtlls49DwY95CceKJohpRNSGKIW_eSzMFyLZ1UyJ3lszIhOLesg-zP-JCUjrh3wJ3-K-_GWqxx6RX6sKS8wE9xBBHgvZ4YNrjsNbbhDo22h2-FntEPz9h_QqELYZ1OLvVapopBmXGDviQpbJR6VOEt6gB78soAZJauCxjNYR7BZsyPhGASIV6NDN85d51Qef-W2SrT5R_-IX1_vCtAmpLPQgAjF_lPEVO7QTYo"/>
+<div>
+<p class="text-xs font-semibold text-slate-800">Aeron Ergonomic Chair</p>
+<p class="text-xs text-slate-500 tabular-nums">×1 · $791.50</p>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+              Web Notification: Delivered
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+<span class="material-symbols-outlined text-sm">bolt</span>
+              FCM Push: Mock
+            </span>
+</div>
+</div>
+<div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-baseline gap-2">
+<span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Total</span>
+<span class="text-lg font-bold text-slate-900 tabular-nums">$1,340.50</span>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95" onclick="showToast('Downloading receipt for ORD-20261219-4819')" type="button">
+<span class="material-symbols-outlined text-base text-slate-500">receipt_long</span>
+              Download Receipt
+            </button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-all active:scale-95" onclick="showToast('Order ORD-20261219-4819 is already delivered')" type="button">
+              Cancel Order
+            </button>
+</div>
+</div>
+</article>
+<!-- Order Card 4: Cancelled -->
+<article class="order-card bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md hover:border-slate-300 transition-all" data-email="dkim@cloudscale.net" data-order-id="ORD-20261219-4818" data-status="Cancelled">
+<div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+<div class="flex flex-wrap items-center gap-3">
+<span class="font-mono-id text-sm font-semibold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-md">ORD-20261219-4818</span>
+<span class="text-xs text-slate-500">Dec 18, 2026 · 08:47 UTC</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              Cancelled
+            </span>
+</div>
+<div class="flex items-center gap-2 text-sm">
+<span class="font-medium text-slate-900">David Kim</span>
+<span class="text-slate-300">·</span>
+<span class="text-slate-500">dkim@cloudscale.net</span>
+</div>
+</div>
+<div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-lg p-2 pr-3 opacity-75">
+<img class="w-11 h-11 rounded-md object-cover bg-white border border-slate-200" data-alt="Minimalist matte black desk mat and aluminum laptop stand on a clean white studio surface, soft diffused lighting, modern developer workspace product photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA71H9W9Ihi7RHwDIo8WshfXIiudAdw2CYo5anMPrgHlM4n02p4nx19M_Y4ULTxR6Y0cInHCzHSUXFNwpeiQFHtdix53eBRaNXWoYX7ESytgKD2QZU0KNK_vx-Kv6zULMkC_uwacqdFj-qM7gnXs3e3lZ0zvsE2pPbRPt7KixVeD7O33fw4FwrNP1rR5_2OnAY2T_zVF7re9geH4lyyHdQnwBT9NYv5txfgpcatUBu1Q5Z_4TPwyA71Tk1jqqs"/>
+<div>
+<p class="text-xs font-semibold text-slate-800">Groovemade Desk Shelf</p>
+<p class="text-xs text-slate-500 tabular-nums">×1 · $219.99</p>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+              Web Notification: Delivered
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+<span class="material-symbols-outlined text-sm">bolt</span>
+              FCM Push: Mock
+            </span>
+</div>
+</div>
+<div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-baseline gap-2">
+<span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Total</span>
+<span class="text-lg font-bold text-slate-400 line-through tabular-nums">$219.99</span>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95" onclick="showToast('Downloading voided receipt for ORD-20261219-4818')" type="button">
+<span class="material-symbols-outlined text-base text-slate-500">receipt_long</span>
+              Download Receipt
+            </button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-400 cursor-not-allowed rounded-lg" disabled="" type="button">
+              Cancel Order
+            </button>
+</div>
+</div>
+</article>
+</section>
+<!-- Empty-State Banner Card Preview -->
+<section class="bg-white border border-dashed border-slate-300 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm" id="emptyStateBanner">
+<div class="flex items-center gap-4 text-center sm:text-left">
+<div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">filter_list_off</span>
+</div>
+<div>
+<h3 class="text-sm font-bold text-slate-900">No orders match your current filters</h3>
+<p class="text-xs text-slate-500 mt-0.5">Try clearing your search query or switching back to all order statuses.</p>
+</div>
+</div>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 rounded-lg transition-all active:scale-95 shrink-0" id="resetFiltersBtn" type="button">
+<span class="material-symbols-outlined text-base">restart_alt</span>
+        Reset Filters
+      </button>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-white border-t border-slate-200 mt-12">
+<div class="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="text-lg font-bold text-slate-900">VersionNext Commerce</span>
+<span class="text-slate-300 hidden md:inline">|</span>
+<p class="text-xs text-slate-500">© 2025 VersionNext Commerce. All rights reserved.</p>
+</div>
+<div class="flex flex-wrap items-center gap-6 text-xs">
+<a class="text-slate-500 hover:text-slate-900 transition-colors duration-200" href="#">Shop</a>
+<a class="text-primary font-semibold transition-colors duration-200" href="#">Orders</a>
+<a class="text-slate-500 hover:text-slate-900 transition-colors duration-200" href="#">Push Console</a>
+<a class="text-slate-500 hover:text-slate-900 transition-colors duration-200" href="#">Privacy</a>
+<a class="text-slate-500 hover:text-slate-900 transition-colors duration-200" href="#">Terms</a>
+</div>
+</div>
+</footer>
+<!-- Subtle Toast Notification -->
+<div class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg" id="toast">
+<span class="material-symbols-outlined text-base text-emerald-400">check_circle</span>
+<span id="toastMessage">Action completed</span>
+</div>
+<script>
+    const searchInput = document.getElementById('orderSearchInput');
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const orderCards = document.querySelectorAll('.order-card');
+    const resetBtn = document.getElementById('resetFiltersBtn');
+    let activeStatus = 'All';
+
+    function filterOrders() {
+      const query = searchInput.value.trim().toLowerCase();
+      orderCards.forEach(card => {
+        const status = card.dataset.status;
+        const orderId = card.dataset.orderId.toLowerCase();
+        const email = card.dataset.email.toLowerCase();
+        const matchesStatus = activeStatus === 'All' || status === activeStatus;
+        const matchesQuery = !query || orderId.includes(query) || email.includes(query);
+        card.style.display = (matchesStatus && matchesQuery) ? 'block' : 'none';
+      });
+    }
+
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeStatus = pill.dataset.status;
+        filterPills.forEach(p => {
+          p.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all';
+        });
+        pill.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white shadow-sm transition-all';
+        filterOrders();
+      });
+    });
+
+    searchInput.addEventListener('input', filterOrders);
+
+    resetBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      activeStatus = 'All';
+      filterPills.forEach(p => {
+        if (p.dataset.status === 'All') {
+          p.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white shadow-sm transition-all';
+        } else {
+          p.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all';
+        }
+      });
+      filterOrders();
+    });
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+  </script>
+</body></html>

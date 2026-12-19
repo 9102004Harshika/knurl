@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VersionNext — Product Detail</title>
+<style>
+:root {
+  --paper: #F5F0E8;
+  --ink: #1B3A5C;
+  --ink-light: #2A5A8C;
+  --ink-faint: #8AA8C8;
+  --red-ink: #C0392B;
+  --green-ink: #27AE60;
+  --amber-ink: #D4A843;
+  --shadow: rgba(27, 58, 92, 0.15);
+  --shadow-strong: rgba(27, 58, 92, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0D1B2A;
+    --ink: #4FC3F7;
+    --ink-light: #81D4FA;
+    --ink-faint: #1A3A5C;
+    --red-ink: #EF5350;
+    --green-ink: #66BB6A;
+    --amber-ink: #FFD54F;
+    --shadow: rgba(0,0,0,0.4);
+    --shadow-strong: rgba(0,0,0,0.6);
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@font-face { font-family: 'PlexMono'; src: local('IBM Plex Mono'), local('Monospace'); }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: 'PlexMono', 'SF Mono', 'Fira Code', monospace;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 10% 20%, rgba(27,58,92,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(27,58,92,0.02) 0%, transparent 50%),
+    linear-gradient(180deg, transparent 99%, var(--ink-faint) 100%);
+  background-size: 100% 100%, 100% 100%, 100% 24px;
+}
+.rough-line { position: relative; }
+.rough-line::after { content:''; position:absolute; bottom:-2px; left:0; width:100%; height:1px; background:linear-gradient(90deg,transparent,var(--ink-faint),transparent); opacity:0.4; }
+.page { max-width: 1000px; margin: 0 auto; padding: 24px; }
+
+/* Header */
+.header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; padding-bottom:16px; position:relative; }
+.header::after { content:''; position:absolute; bottom:0; left:0; right:0; height:1px; background:repeating-linear-gradient(90deg,var(--ink-faint),var(--ink-faint) 8px,transparent 8px,transparent 16px); opacity:0.3; }
+.back-btn { display:inline-flex; align-items:center; gap:6px; padding:10px 16px; font-family:inherit; font-size:0.7rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; background:transparent; color:var(--ink); border:2px solid var(--ink-faint); cursor:pointer; transition:all 0.2s; }
+.back-btn:hover { border-color:var(--ink); background:rgba(27,58,92,0.05); }
+.back-btn:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.logo { font-size:1.2rem; font-weight:700; letter-spacing:0.1em; }
+.health-mini { display:flex; gap:16px; font-size:0.55rem; letter-spacing:0.1em; text-transform:uppercase; opacity:0.6; }
+.health-mini span { display:flex; align-items:center; gap:4px; }
+.health-mini .dot { width:6px; height:6px; border-radius:50%; }
+.health-mini .dot.live { background:var(--green-ink); box-shadow:0 0 8px var(--green-ink); }
+.health-mini .dot.mock { background:var(--amber-ink); }
+.health-mini .dot.down { background:var(--red-ink); }
+
+/* Product Layout */
+.product-layout { display:grid; grid-template-columns: 1fr 1fr; gap:32px; align-items:start; }
+@media (max-width: 768px) { .product-layout { grid-template-columns: 1fr; } }
+
+/* Gallery */
+.gallery { position:relative; }
+.main-image { aspect-ratio: 1/1; background:linear-gradient(135deg,var(--ink-faint) 0%,transparent 50%); border:2px solid var(--ink-faint); overflow:hidden; position:relative; }
+.main-image img { width:100%; height:100%; object-fit:cover; transition:transform 0.3s; }
+.main-image:hover img { transform:scale(1.03); }
+.image-nav { position:absolute; top:50%; left:0; right:0; transform:translateY(-50%); display:flex; justify-content:space-between; padding:0 12px; pointer-events:none; opacity:0; transition:opacity 0.2s; }
+.gallery:hover .image-nav { opacity:1; }
+.image-nav button { pointer-events:all; width:40px; height:40px; background:rgba(245,240,232,0.9); border:1px solid var(--ink-faint); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; }
+@media (prefers-color-scheme: dark) { .image-nav button { background:rgba(13,27,42,0.9); } }
+.image-nav button:hover { background:var(--ink); border-color:var(--ink); }
+.image-nav button:hover svg { stroke:var(--paper); }
+.image-nav button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.image-nav svg { width:20px; height:20px; stroke:var(--ink); stroke-width:2; }
+.thumbnails { display:flex; gap:8px; margin-top:12px; overflow-x:auto; padding:4px; }
+.thumb { flex:0 0 80px; aspect-ratio:1/1; border:2px solid transparent; cursor:pointer; transition:all 0.2s; overflow:hidden; background:var(--ink-faint); }
+.thumb.active, .thumb:hover { border-color:var(--ink); }
+.thumb:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.thumb img { width:100%; height:100%; object-fit:cover; }
+
+/* Product Info */
+.product-info { padding:8px 0; }
+.product-meta { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.badge { padding:4px 10px; font-size:0.55rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; border:1px solid var(--ink-faint); }
+.badge.category { background:rgba(27,58,92,0.05); }
+.badge.stock.in { background:var(--green-ink); color:var(--paper); border-color:var(--green-ink); }
+.badge.stock.low { background:var(--amber-ink); color:#1A1A1A; border-color:var(--amber-ink); }
+.badge.stock.out { background:var(--red-ink); color:var(--paper); border-color:var(--red-ink); }
+.product-title { font-size:1.5rem; font-weight:600; line-height:1.2; margin-bottom:8px; letter-spacing:-0.02em; }
+.product-sku { font-size:0.7rem; opacity:0.5; margin-bottom:16px; }
+.product-rating { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:12px 0; border-top:1px dashed var(--ink-faint); border-bottom:1px dashed var(--ink-faint); }
+.rating-stars { display:flex; gap:2px; }
+.rating-stars svg { width:18px; height:18px; fill:var(--amber-ink); stroke:var(--amber-ink); }
+.rating-stars svg.empty { fill:none; stroke:var(--ink-faint); }
+.rating-value { font-size:1.1rem; font-weight:700; }
+.rating-count { font-size:0.7rem; opacity:0.6; }
+.product-desc { font-size:0.85rem; line-height:1.7; opacity:0.8; margin-bottom:20px; }
+.product-price-row { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:20px; padding:16px 0; border-top:1px dashed var(--ink-faint); border-bottom:1px dashed var(--ink-faint); }
+.price-current { font-size:2rem; font-weight:700; }
+.price-compare { font-size:1.1rem; text-decoration:line-through; opacity:0.5; }
+.price-savings { font-size:0.7rem; font-weight:600; color:var(--green-ink); background:rgba(39,174,96,0.1); padding:4px 10px; border:1px solid var(--green-ink); }
+
+/* Specs Table */
+.specs-section { margin-bottom:24px; }
+.specs-title { font-size:0.7rem; font-weight:600; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:12px; opacity:0.7; }
+.specs-table { width:100%; border-collapse:collapse; font-size:0.75rem; }
+.specs-table th, .specs-table td { padding:8px 0; text-align:left; border-bottom:1px dashed var(--ink-faint); }
+.specs-table th { width:35%; font-weight:600; opacity:0.6; }
+.specs-table td { font-family:inherit; }
+.specs-table tr:last-child td { border-bottom:none; }
+
+/* Quantity Selector */
+.qty-section { margin-bottom:20px; }
+.qty-label { font-size:0.65rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.qty-selector { display:flex; align-items:center; gap:12px; }
+.qty-btn { width:44px; height:44px; background:var(--paper); border:2px solid var(--ink-faint); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; font-family:inherit; font-size:1.2rem; color:var(--ink); }
+.qty-btn:hover { border-color:var(--ink); background:rgba(27,58,92,0.05); }
+.qty-btn:disabled { opacity:0.3; cursor:not-allowed; }
+.qty-btn:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.qty-value { font-size:1.25rem; font-weight:600; min-width:40px; text-align:center; }
+.stock-note { font-size:0.65rem; opacity:0.5; }
+
+/* Actions */
+.product-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.btn { padding:14px 28px; font-family:inherit; font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; border:2px solid; cursor:pointer; transition:all 0.15s; }
+.btn:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.btn-primary { flex:1; min-width:160px; background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.btn-primary:hover:not(:disabled) { background:var(--ink-light); border-color:var(--ink-light); }
+.btn-primary:disabled { opacity:0.4; cursor:not-allowed; }
+.btn-secondary { background:transparent; color:var(--ink); border-color:var(--ink-faint); }
+.btn-secondary:hover { border-color:var(--ink); background:rgba(27,58,92,0.05); }
+.btn-wishlist { width:52px; height:52px; background:transparent; border:2px solid var(--ink-faint); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; }
+.btn-wishlist:hover { border-color:var(--red-ink); background:rgba(192,57,43,0.05); }
+.btn-wishlist.active { background:var(--red-ink); border-color:var(--red-ink); }
+.btn-wishlist.active svg { stroke:var(--paper); fill:var(--paper); }
+.btn-wishlist:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.btn-wishlist svg { width:22px; height:22px; stroke:var(--ink); stroke-width:2; fill:none; }
+
+/* Tags */
+.tags-section { margin-top:24px; padding-top:16px; border-top:1px dashed var(--ink-faint); }
+.tags-title { font-size:0.65rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.tags-list { display:flex; flex-wrap:wrap; gap:6px; }
+.tag { padding:4px 10px; font-size:0.6rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; background:rgba(27,58,92,0.05); border:1px solid var(--ink-faint); color:var(--ink); }
+
+/* Theme Toggle */
+.theme-toggle { position:fixed; top:24px; right:24px; width:44px; height:44px; background:var(--paper); border:2px solid var(--ink-faint); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:100; transition:all 0.2s; }
+.theme-toggle:hover { border-color:var(--ink); background:rgba(27,58,92,0.05); }
+.theme-toggle:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.theme-toggle svg { width:20px; height:20px; stroke:var(--ink); stroke-width:2; }
+
+/* Nav Bar */
+.nav-bar { position:fixed; bottom:0; left:0; right:0; background:var(--paper); border-top:2px solid var(--ink-faint); display:flex; justify-content:space-around; padding:8px 0; z-index:100; box-shadow:0 -4px 20px var(--shadow); }
+@media (min-width:769px) { .nav-bar { position:absolute; top:24px; right:24px; left:auto; bottom:auto; background:transparent; border:none; box-shadow:none; padding:0; flex-direction:row; gap:8px; } }
+.nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 12px; background:transparent; border:none; color:var(--ink-faint); cursor:pointer; transition:color 0.2s; min-width:64px; }
+.nav-item:hover, .nav-item.active { color:var(--ink); }
+.nav-item:focus-visible { outline:2px solid var(--ink); outline-offset:2px; border-radius:4px; }
+.nav-icon { width:24px; height:24px; stroke-width:2; }
+.nav-label { font-size:0.55rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; }
+.nav-badge { position:relative; top:-8px; right:-8px; min-width:18px; height:18px; background:var(--red-ink); color:var(--paper); font-size:0.55rem; font-weight:700; border-radius:9px; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+
+/* Loader */
+.loader-overlay { position:fixed; inset:0; background:var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1000; transition:opacity 0.4s, visibility 0.4s; }
+.loader-overlay.hidden { opacity:0; visibility:hidden; }
+.loader-logo { width:160px; height:160px; stroke:var(--ink); stroke-width:2; fill:none; stroke-dasharray:1000; stroke-dashoffset:1000; animation:drawLogo 1.5s ease-out forwards, fadeLogo 0.5s ease-out 2s forwards; }
+@keyframes drawLogo { to { stroke-dashoffset:0; } }
+@keyframes fadeLogo { to { opacity:0; transform:scale(0.95); } }
+.loader-text { margin-top:16px; font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.5; animation:pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity:0.3; } 50% { opacity:0.7; } }
+
+/* Offline */
+.offline-banner { position:fixed; top:0; left:0; right:0; background:var(--amber-ink); color:#1A1A1A; text-align:center; padding:8px; font-size:0.7rem; font-weight:600; letter-spacing:0.05em; z-index:200; transform:translateY(-100%); transition:transform 0.3s; }
+.offline-banner.visible { transform:translateY(0); }
+
+/* Toast */
+.toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper); padding:12px 24px; font-family:inherit; font-size:0.7rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; z-index:200; box-shadow:0 4px 20px var(--shadow-strong); animation:slideUp 0.3s ease-out; }
+@keyframes slideUp { from { opacity:0; transform:translateX(-50%) translateY(20px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+
+/* Reduced Motion */
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; } }
+:focus:not(:focus-visible) { outline:none; }
+</style>
+</head>
+<body>
+<div class="loader-overlay" id="loader" aria-hidden="true">
+  <svg class="loader-logo" viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M40,100 Q40,60 80,60 L120,60 Q160,60 160,100 Q160,140 120,140 L80,140 Q40,140 40,100 Z" />
+    <path d="M100,60 L100,140 M60,100 L140,100" />
+    <text x="100" y="165" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="currentColor">VersionNext</text>
+  </svg>
+  <div class="loader-text">Loading product</div>
+</div>
+
+<div class="offline-banner" id="offlineBanner" aria-live="polite">⚠ Offline — showing cached data</div>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+  <svg class="icon-sun" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+  <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+
+<main class="page" id="mainContent" style="visibility: hidden;">
+  <header class="header" role="banner">
+    <button class="back-btn" id="backBtn" aria-label="Back to catalog">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back
+    </button>
+    <div class="logo rough-line">VersionNext</div>
+    <div class="health-mini" aria-label="System health">
+      <span>Mongo <span class="dot live" aria-hidden="true"></span></span>
+      <span>ES <span class="dot live" aria-hidden="true"></span></span>
+      <span>FCM <span class="dot mock" aria-hidden="true"></span></span>
+    </div>
+  </header>
+
+  <div class="product-layout">
+    <section class="gallery" aria-label="Product images">
+      <div class="main-image" id="mainImage">
+        <img id="mainImg" src="" alt="" loading="eager" />
+        <div class="image-nav">
+          <button id="prevImg" aria-label="Previous image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button id="nextImg" aria-label="Next image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="thumbnails" id="thumbnails" role="list" aria-label="Thumbnail images"></div>
+    </section>
+
+    <section class="product-info" aria-labelledby="productTitle">
+      <div class="product-meta" id="productMeta"></div>
+      <h1 class="product-title" id="productTitle"></h1>
+      <p class="product-sku" id="productSku"></p>
+      <div class="product-rating" id="productRating"></div>
+      <p class="product-desc" id="productDesc"></p>
+      <div class="product-price-row" id="productPriceRow"></div>
+
+      <section class="specs-section" aria-labelledby="specsTitle">
+        <h2 class="specs-title" id="specsTitle">Specifications</h2>
+        <table class="specs-table" id="specsTable"><tbody></tbody></table>
+      </section>
+
+      <div class="qty-section">
+        <label class="qty-label" for="qtyInput">Quantity</label>
+        <div class="qty-selector">
+          <button class="qty-btn" id="qtyMinus" aria-label="Decrease quantity">−</button>
+          <span class="qty-value" id="qtyValue">1</span>
+          <button class="qty-btn" id="qtyPlus" aria-label="Increase quantity">+</button>
+          <input type="hidden" id="qtyInput" value="1" />
+          <span class="stock-note" id="stockNote"></span>
+        </div>
+      </div>
+
+      <div class="product-actions">
+        <button class="btn btn-primary" id="buyNowBtn">Buy Now</button>
+        <button class="btn btn-secondary" id="addToCartBtn">Add to Cart</button>
+        <button class="btn-wishlist" id="wishlistBtn" aria-label="Add to wishlist" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </div>
+
+      <div class="tags-section">
+        <span class="tags-title">Tags</span>
+        <div class="tags-list" id="tagsList"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<nav class="nav-bar" role="navigation" aria-label="Main navigation">
+  <button class="nav-item" data-page="catalog">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="nav-label">Catalog</span>
+  </button>
+  <button class="nav-item" data-page="cart">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    <span class="nav-label">Cart</span>
+    <span class="nav-badge" id="cartBadge" hidden>0</span>
+  </button>
+  <button class="nav-item" data-page="wishlist">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <span class="nav-label">Wishlist</span>
+    <span class="nav-badge" id="wishlistBadge" hidden>0</span>
+  </button>
+  <button class="nav-item" data-page="orders">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    <span class="nav-label">Orders</span>
+  </button>
+  <button class="nav-item active" data-page="notifications">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span class="nav-label">Push</span>
+    <span class="nav-badge" id="notifBadge" hidden>0</span>
+  </button>
+</nav>
+
+<script>
+// ============ DATA ============
+const PRODUCTS = [
+  {id:1,sku:'VNX-001',name:'Quantum Wireless Headphones',desc:'Active noise cancellation, 30hr battery, multipoint Bluetooth 5.3',price:299.99,compare:349.99,category:'electronics',images:['https://picsum.photos/seed/headphones/400/400','https://picsum.photos/seed/headphones2/400/400','https://picsum.photos/seed/headphones3/400/400'],rating:4.7,reviews:1248,stock:42,tags:['wireless','audio','premium'],specs:{'Driver':'40mm dynamic','Frequency':'20Hz-20kHz','Bluetooth':'5.3','ANC':'Hybrid active','Battery':'30 hrs (ANC on)','Charging':'USB-C, 5 min = 1 hr','Weight':'248g','Warranty':'2 years'}},
+  {id:2,sku:'VNX-002',name:'Mechanical Keyboard Pro',desc:'Hot-swappable switches, RGB per-key, aluminum frame, QMK/VIA',price:189.99,compare:229.99,category:'electronics',images:['https://picsum.photos/seed/keyboard/400/400','https://picsum.photos/seed/keyboard2/400/400'],rating:4.9,reviews:892,stock:18,tags:['mechanical','gaming','custom'],specs:{'Switches':'Gateron G Pro (hot-swap)','Layout':'75% (81 keys)','Lighting':'RGB per-key, QMK/VIA','Case':'CNC aluminum','Plate':'FR4 / PC option','Connection':'USB-C, Bluetooth 5.1, 2.4GHz','Battery':'4000mAh, 120 hrs','Weight':'1.2kg'}},
+  {id:3,sku:'VNX-003',name:'Ultrawide Monitor 34"',desc:'3440x1440, 165Hz, HDR600, USB-C 90W PD, KVM switch',price:799.99,compare:949.99,category:'electronics',images:['https://picsum.photos/seed/monitor/400/400','https://picsum.photos/seed/monitor2/400/400'],rating:4.6,reviews:456,stock:7,tags:['ultrawide','gaming','productivity'],specs:{'Panel':'34" VA, 1500R','Resolution':'3440×1440 (UWQHD)','Refresh':'165Hz','Response':'1ms MPRT','HDR':'VESA DisplayHDR 600','Ports':'2×HDMI 2.1, DP 1.4, USB-C 90W','KVM':'Built-in','Stand':'Height, tilt, swivel'}},
+  {id:4,sku:'VNX-004',name:'Merino Wool Hoodie',desc:'100% merino, temperature regulating, odor resistant, machine washable',price:128.00,compare:null,category:'apparel',images:['https://picsum.photos/seed/hoodie/400/400','https://picsum.photos/seed/hoodie2/400/400'],rating:4.8,reviews:2103,stock:87,tags:['merino','travel','minimal'],specs:{'Material':'100% Merino wool (18.5µm)','Weight':'280g (M)','Fit':'Relaxed','Care':'Machine wash cold, lay flat dry','Origin':'New Zealand wool, made in Portugal','Features':'Anti-odor, thermoregulating','Colors':'Charcoal, Navy, Olive, Rust'}} ,
+  {id:5,sku:'VNX-005',name:'Raw Denim Jacket',desc:'14oz Japanese selvedge, hidden snap closure, ages beautifully',price:245.00,compare:285.00,category:'apparel',images:['https://picsum.photos/seed/denim/400/400'],rating:4.5,reviews:674,stock:23,tags:['selvedge','japanese','heritage'],specs:{'Fabric':'14oz Japanese selvedge denim','Hardware':'Hidden copper snaps','Pockets':'2 chest, 2 hand-warmer','Fit':'Regular, slightly cropped','Care':'Raw — wash minimally','Origin':'Kurabo Mills, Japan','Details':'Red selvedge ID, chain-stitched hem'}},
+  {id:6,sku:'VNX-006',name:'Cast Iron Skillet 12"',desc:'Pre-seasoned, induction compatible, lifetime warranty, made in USA',price:89.99,compare:null,category:'home',images:['https://picsum.photos/seed/skillet/400/400','https://picsum.photos/seed/skillet2/400/400'],rating:4.9,reviews:3421,stock:56,tags:['cast-iron','kitchen','heirloom'],specs:{'Material':'Cast iron, pre-seasoned','Diameter':'12 inch (30.5cm)','Weight':'3.6kg','Handle':'Stainless steel helper handle','Compatibility':'All cooktops incl. induction','Warranty':'Lifetime','Care':'Hand wash, dry immediately, oil wipe','Made':'USA (Lodge)'}},
+  {id:7,sku:'VNX-007',name:'Ergonomic Office Chair',desc:'Mesh back, lumbar adjust, 4D arms, 12yr warranty, BIFMA certified',price:549.00,compare:649.00,category:'home',images:['https://picsum.photos/seed/chair/400/400','https://picsum.photos/seed/chair2/400/400'],rating:4.7,reviews:1892,stock:12,tags:['ergonomic','office','mesh'],specs:{'Backrest':'Breathable mesh, adjustable lumbar','Arms':'4D (height, width, depth, pivot)','Seat':'Molded foam, waterfall edge','Recline':'Synchro-tilt, 4 lock positions','Base':'Aluminum, 65mm casters','Capacity':'136kg','Warranty':'12 years','Certification':'BIFMA Level 3'}},
+  {id:8,sku:'VNX-008',name:'Titanium Water Bottle 1L',desc:'Grade 2 titanium, ultralight 142g, biocompatible, lifetime guarantee',price:78.00,compare:95.00,category:'sports',images:['https://picsum.photos/seed/bottle/400/400'],rating:4.8,reviews:1456,stock:94,tags:['titanium','ultralight','outdoor'],specs:{'Material':'Grade 2 pure titanium','Capacity':'1000ml','Weight':'142g','Lid':'Titanium, leak-proof, loop','Dimensions':'88×245mm','Temp':'Single wall, not insulated','Features':'Biocompatible, no taste transfer','Warranty':'Lifetime'}},
+  {id:9,sku:'VNX-009',name:'Carbon Fiber Tripod',desc:'1.2kg, 18kg load, Arca-Swiss, converts to monopod, carbon fiber legs',price:329.00,compare:389.00,category:'electronics',images:['https://picsum.photos/seed/tripod/400/400','https://picsum.photos/seed/tripod2/400/400'],rating:4.6,reviews:783,stock:31,tags:['carbon-fiber','photography','travel'],specs:{'Material':'10-layer carbon fiber','Load Capacity':'18kg','Weight':'1.2kg','Height':'52-165cm','Folded':'52cm','Leg Sections':'4, twist locks','Head':'Arca-Swiss ball head','Extras':'Converts to monopod, spike feet'}},
+  {id:10,sku:'VNX-010',name:'Systems Thinking Hardcover',desc:'Donella Meadows classic, new edition with commentary, sewn binding',price:42.00,compare:null,category:'books',images:['https://picsum.photos/seed/book/400/400'],rating:4.9,reviews:4127,stock:156,tags:['systems','thinking','reference'],specs:{'Author':'Donella H. Meadows','Edition':'2nd, with commentary by Diana Wright','Pages':'336','Binding':'Sewn hardcover, cloth','Dimensions':'15.6×23.4cm','ISBN':'978-1603580557','Publisher':'Chelsea Green','Extras':'Ribbon marker, deckled edges'}},
+  {id:11,sku:'VNX-011',name:'Smart Garden Kit',desc:'Automated hydroponics, app-controlled, full spectrum LED, 9 pods',price:199.99,compare:249.99,category:'home',images:['https://picsum.photos/seed/garden/400/400','https://picsum.photos/seed/garden2/400/400'],rating:4.4,reviews:567,stock:0,tags:['hydroponics','smart-home','indoor'],specs:{'Pods':'9 grow pods','Light':'Full spectrum 36W LED, auto schedule','Water':'4L reservoir, level sensor','App':'iOS/Android, WiFi 2.4GHz','Dimensions':'45×30×45cm','Includes':'Seeds (basil, lettuce, tomato), nutrients','Warranty':'2 years'}},
+  {id:12,sku:'VNX-012',name:'Trail Running Shoes',desc:'Vibram Megagrip, 5mm drop, rock plate, recycled upper, 240g',price:155.00,compare:175.00,category:'sports',images:['https://picsum.photos/seed/shoes/400/400','https://picsum.photos/seed/shoes2/400/400'],rating:4.7,reviews:2341,stock:67,tags:['trail','running','vibram'],specs:{'Outsole':'Vibram Megagrip','Midsole':'EVA, 5mm drop','Upper':'Recycled polyester mesh','Protection':'TPU rock plate','Weight':'240g (M 42)','Stack':'22/17mm','Lacing':'Quick-lace system','Best for':'Technical trails, ultra-distance'}}
+];
+
+const CART = JSON.parse(localStorage.getItem('vn_cart') || '[]');
+const WISHLIST = JSON.parse(localStorage.getItem('vn_wishlist') || '[]');
+
+// ============ STATE ============
+let productId = parseInt(new URLSearchParams(window.location.search).get('id')) || 1;
+let product = PRODUCTS.find(p=>p.id===productId) || PRODUCTS[0];
+let currentImageIndex = 0;
+let quantity = 1;
+
+// ============ DOM ============
+const mainImg = document.getElementById('mainImg');
+const thumbnails = document.getElementById('thumbnails');
+const prevBtn = document.getElementById('prevImg');
+const nextBtn = document.getElementById('nextImg');
+const productMeta = document.getElementById('productMeta');
+const productTitle = document.getElementById('productTitle');
+const productSku = document.getElementById('productSku');
+const productRating = document.getElementById('productRating');
+const productDesc = document.getElementById('productDesc');
+const productPriceRow = document.getElementById('productPriceRow');
+const specsTable = document.querySelector('#specsTable tbody');
+const qtyValue = document.getElementById('qtyValue');
+const qtyInput = document.getElementById('qtyInput');
+const qtyMinus = document.getElementById('qtyMinus');
+const qtyPlus = document.getElementById('qtyPlus');
+const stockNote = document.getElementById('stockNote');
+const buyNowBtn = document.getElementById('buyNowBtn');
+const addToCartBtn = document.getElementById('addToCartBtn');
+const wishlistBtn = document.getElementById('wishlistBtn');
+const tagsList = document.getElementById('tagsList');
+const cartBadge = document.getElementById('cartBadge');
+const wishlistBadge = document.getElementById('wishlistBadge');
+const notifBadge = document.getElementById('notifBadge');
+const offlineBanner = document.getElementById('offlineBanner');
+const loader = document.getElementById('loader');
+const mainContent = document.getElementById('mainContent');
+const themeToggle = document.getElementById('themeToggle');
+const backBtn = document.getElementById('backBtn');
+const navItems = document.querySelectorAll('.nav-item');
+
+// ============ INIT ============
+function init() {
+  updateBadges();
+  renderProduct();
+  attachEvents();
+  checkOnline();
+  setTimeout(() => { loader.classList.add('hidden'); mainContent.style.visibility = 'visible'; }, 1800);
+}
+
+function attachEvents() {
+  prevBtn.addEventListener('click', () => changeImage(-1));
+  nextBtn.addEventListener('click', () => changeImage(1));
+  mainImg.addEventListener('click', () => changeImage(1));
+  document.addEventListener('keydown', e => {
+    if(e.key==='ArrowLeft') changeImage(-1);
+    if(e.key==='ArrowRight') changeImage(1);
+    if(e.key==='Escape') history.back();
+  });
+  qtyMinus.addEventListener('click', () => setQty(quantity-1));
+  qtyPlus.addEventListener('click', () => setQty(quantity+1));
+  buyNowBtn.addEventListener('click', () => buyNow());
+  addToCartBtn.addEventListener('click', () => addToCart());
+  wishlistBtn.addEventListener('click', toggleWishlist);
+  themeToggle.addEventListener('click', toggleTheme);
+  backBtn.addEventListener('click', () => history.back());
+  navItems.forEach(item => item.addEventListener('click', () => navigate(item.dataset.page)));
+  window.addEventListener('online', checkOnline);
+  window.addEventListener('offline', checkOnline);
+}
+
+function renderProduct() {
+  // Images
+  mainImg.src = product.images[0];
+  mainImg.alt = product.name;
+  thumbnails.innerHTML = product.images.map((img, i) => `
+    <button class="thumb${i===0?' active':''}" data-index="${i}" aria-label="View image ${i+1}" aria-current="${i===0?'true':'false'}">
+      <img src="${img}" alt="" loading="lazy" />
+    </button>
+  `).join('');
+  thumbnails.querySelectorAll('.thumb').forEach(btn => btn.addEventListener('click', () => setImageIndex(+btn.dataset.index)));
+
+  // Meta badges
+  const inStock = product.stock > 0;
+  const lowStock = product.stock > 0 && product.stock <= 10;
+  productMeta.innerHTML = `
+    <span class="badge category">${product.category}</span>
+    <span class="badge stock ${inStock?(lowStock?'low':'in'):'out'}">${inStock?(lowStock?`Low: ${product.stock}`:'In Stock'):'Out of Stock'}</span>
+  `;
+
+  productTitle.textContent = product.name;
+  productSku.textContent = `SKU: ${product.sku}`;
+
+  // Rating
+  const fullStars = Math.floor(product.rating);
+  const hasHalf = product.rating % 1 >= 0.5;
+  let starsHTML = '';
+  for(let i=0;i<5;i++) {
+    if(i < fullStars) starsHTML += '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    else if(i===fullStars && hasHalf) starsHTML += '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"><path d="M12 2L15.09 8.26 22 9.27 17 14.14 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    else starsHTML += '<svg class="empty" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  }
+  productRating.innerHTML = `
+    <div class="rating-stars">${starsHTML}</div>
+    <span class="rating-value">${product.rating.toFixed(1)}</span>
+    <span class="rating-count">(${product.reviews} reviews)</span>
+  `;
+
+  productDesc.textContent = product.desc;
+
+  // Price
+  productPriceRow.innerHTML = `
+    <span class="price-current">$${product.price.toFixed(2)}</span>
+    ${product.compare?`<span class="price-compare">$${product.compare.toFixed(2)}</span><span class="price-savings">Save $${(product.compare-product.price).toFixed(2)}</span>`:''}
+  `;
+
+  // Specs
+  specsTable.innerHTML = Object.entries(product.specs).map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+
+  // Quantity
+  setQty(1);
+
+  // Wishlist
+  const inWishlist = WISHLIST.includes(product.id);
+  wishlistBtn.classList.toggle('active', inWishlist);
+  wishlistBtn.setAttribute('aria-pressed', inWishlist);
+  if(inWishlist) wishlistBtn.querySelector('svg').setAttribute('fill','currentColor');
+
+  // Tags
+  tagsList.innerHTML = product.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+
+  // Buttons state
+  const canBuy = product.stock > 0;
+  buyNowBtn.disabled = !canBuy;
+  addToCartBtn.disabled = !canBuy;
+}
+
+function changeImage(delta) {
+  setImageIndex((currentImageIndex + delta + product.images.length) % product.images.length);
+}
+function setImageIndex(index) {
+  currentImageIndex = index;
+  mainImg.style.opacity = '0';
+  setTimeout(() => {
+    mainImg.src = product.images[index];
+    mainImg.style.opacity = '1';
+  }, 100);
+  thumbnails.querySelectorAll('.thumb').forEach((btn,i) => {
+    btn.classList.toggle('active', i===index);
+    btn.setAttribute('aria-current', i===index);
+  });
+  thumbnails.querySelector('.thumb.active')?.scrollIntoView({behavior:'smooth', inline:'center'});
+}
+
+function setQty(q) {
+  const max = product.stock;
+  quantity = Math.max(1, Math.min(q, max));
+  qtyValue.textContent = quantity;
+  qtyInput.value = quantity;
+  qtyMinus.disabled = quantity <= 1;
+  qtyPlus.disabled = quantity >= max;
+  stockNote.textContent = max > 0 ? `${max} available` : 'Out of stock';
+  stockNote.style.color = max > 10 ? 'var(--green-ink)' : max > 0 ? 'var(--amber-ink)' : 'var(--red-ink)';
+}
+
+function addToCart() {
+  const existing = CART.find(i=>i.id===product.id);
+  if(existing) { if(existing.qty + quantity <= product.stock) existing.qty += quantity; else { showToast(`Only ${product.stock} in stock`); return; } }
+  else CART.push({id:product.id, qty:quantity, price:product.price, name:product.name, image:product.images[0]});
+  localStorage.setItem('vn_cart', JSON.stringify(CART));
+  updateBadges();
+  showToast(`Added ${quantity}× ${product.name} to cart`);
+}
+
+function buyNow() {
+  // Store as pending order and navigate to checkout
+  sessionStorage.setItem('vn_pending_order', JSON.stringify([{id:product.id, qty:quantity, price:product.price, name:product.name, image:product.images[0]}]));
+  window.location.href = 'checkout.html';
+}
+
+function toggleWishlist() {
+  const idx = WISHLIST.indexOf(product.id);
+  if(idx===-1) { WISHLIST.push(product.id); wishlistBtn.classList.add('active'); wishlistBtn.setAttribute('aria-pressed','true'); wishlistBtn.querySelector('svg').setAttribute('fill','currentColor'); showToast('Added to wishlist'); }
+  else { WISHLIST.splice(idx,1); wishlistBtn.classList.remove('active'); wishlistBtn.setAttribute('aria-pressed','false'); wishlistBtn.querySelector('svg').setAttribute('fill','none'); showToast('Removed from wishlist'); }
+  localStorage.setItem('vn_wishlist', JSON.stringify(WISHLIST));
+  updateBadges();
+}
+
+function updateBadges() {
+  const cartCount = CART.reduce((s,i)=>s+i.qty,0);
+  const wishCount = WISHLIST.length;
+  cartBadge.textContent = cartCount; cartBadge.hidden = cartCount===0;
+  wishlistBadge.textContent = wishCount; wishlistBadge.hidden = wishCount===0;
+  notifBadge.hidden = true;
+}
+
+function navigate(page) {
+  navItems.forEach(item => item.classList.toggle('active', item.dataset.page===page));
+  switch(page) {
+    case 'catalog': window.location.href='catalog.html'; break;
+    case 'cart': window.location.href='cart.html'; break;
+    case 'wishlist': window.location.href='wishlist.html'; break;
+    case 'orders': window.location.href='orders.html'; break;
+    case 'notifications': window.location.href='notifications.html'; break;
+  }
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  themeToggle.querySelector('.icon-sun').style.display = isDark ? 'block' : 'none';
+  themeToggle.querySelector('.icon-moon').style.display = isDark ? 'none' : 'block';
+  localStorage.setItem('vn_theme', isDark ? 'dark' : 'light');
+}
+function initTheme() {
+  const saved = localStorage.getItem('vn_theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = saved ? saved==='dark' : prefersDark;
+  if(isDark) document.documentElement.classList.add('dark');
+  themeToggle.querySelector('.icon-sun').style.display = isDark ? 'block' : 'none';
+  themeToggle.querySelector('.icon-moon').style.display = isDark ? 'none' : 'block';
+}
+initTheme();
+
+function checkOnline() {
+  offlineBanner.classList.toggle('visible', !navigator.onLine);
+}
+
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(()=>{ toast.style.animation='slideUp 0.3s ease-out reverse'; setTimeout(()=>toast.remove(),300); }, 2500);
+}
+
+init();
+</script>
+</body>
+</html>

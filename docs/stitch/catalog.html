@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VersionNext Commerce — Catalog &amp; Elasticsearch</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#4F46E5",
+            "background-light": "#f6f6f8",
+            "background-dark": "#121121",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
+<!-- 1. Glassmorphic Sticky Top Navbar -->
+<header class="sticky top-0 w-full z-50 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md shadow-sm dark:shadow-none">
+<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+<!-- Brand + Search (on_left) -->
+<div class="flex items-center gap-6 flex-1 min-w-0">
+<a class="flex items-center gap-2.5 shrink-0 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-sm group-hover:scale-95 transition-transform duration-200">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+<line x1="12" x2="12" y1="22" y2="15.5"></line>
+<polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+</svg>
+</div>
+<span class="text-xl font-bold font-display tracking-tight text-slate-900 dark:text-white">VersionNext Commerce</span>
+</a>
+<!-- Wide Debounced Search Bar -->
+<div class="hidden md:flex items-center flex-1 max-w-md relative">
+<span class="material-symbols-outlined absolute left-3 text-slate-400 text-[20px] pointer-events-none">search</span>
+<input class="w-full pl-10 pr-10 py-1.5 text-sm bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-slate-900 dark:text-slate-100 placeholder:text-slate-400 transition-all" id="search-input" placeholder="Search products, SKUs, or specs..." type="text"/>
+<kbd class="absolute right-2.5 px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded">/</kbd>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden lg:flex items-center gap-6">
+<a class="text-primary font-semibold pb-1 border-b-2 border-primary text-sm transition-all duration-200" href="#">Shop</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-sm font-medium transition-all duration-200" href="#">Orders</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-sm font-medium transition-all duration-200" href="#">Push Console</a>
+</nav>
+<!-- Trailing Icon Actions -->
+<div class="flex items-center gap-1.5 shrink-0">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-white dark:ring-background-dark"></span>
+</button>
+<button aria-label="Toggle dark mode" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 active:scale-95" id="theme-toggle" type="button">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+<button aria-label="Wishlist" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+</button>
+<button aria-label="Shopping Cart" class="relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center tabular-nums" id="cart-badge">2</span>
+</button>
+</div>
+</div>
+</header>
+<!-- 2. Slim Translucent Service Health Bar -->
+<div class="w-full bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm border-b border-slate-200/80 dark:border-slate-800">
+<div class="max-w-7xl mx-auto px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+<div class="flex flex-wrap items-center gap-3">
+<span class="text-slate-500 dark:text-slate-400 font-medium">System Health:</span>
+<!-- MongoDB Pill -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span class="font-medium text-slate-700 dark:text-slate-200">MongoDB</span>
+<span class="text-slate-400 dark:text-slate-500">Live</span>
+</div>
+<!-- Elasticsearch Pill + Reindex -->
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span class="font-medium text-slate-700 dark:text-slate-200">Elasticsearch</span>
+<span class="text-slate-400 dark:text-slate-500">Live</span>
+<button class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 font-semibold transition-colors" id="reindex-btn" type="button">
+<span class="material-symbols-outlined text-[13px]" id="reindex-icon">sync</span>
+<span id="reindex-label">Reindex</span>
+</button>
+</div>
+<!-- FCM Push Pill -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span class="font-medium text-slate-700 dark:text-slate-200">FCM Push</span>
+<span class="text-slate-400 dark:text-slate-500">Live</span>
+</div>
+</div>
+<div class="hidden sm:flex items-center gap-1.5 text-slate-500 dark:text-slate-400 tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-primary">bolt</span>
+<span>Index latency: <strong class="text-slate-700 dark:text-slate-200 font-semibold">14ms</strong></span>
+</div>
+</div>
+</div>
+<!-- Main Content -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 space-y-8">
+<!-- 3. Compact Refined Hero Strip -->
+<section class="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-8 py-7 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
+<div class="space-y-1.5 max-w-2xl">
+<h1 class="text-2xl md:text-3xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
+          Engineered gear for modern workspaces.
+        </h1>
+<p class="text-sm md:text-base text-slate-500 dark:text-slate-400">
+          Precision-crafted audio, wearables, and smart desk hardware indexed in real time.
+        </p>
+</div>
+<div class="shrink-0">
+<a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:opacity-95 active:scale-95 transition-all shadow-sm" href="#catalog-grid">
+<span>Explore</span>
+<span class="material-symbols-outlined text-[18px]">arrow_downward</span>
+</a>
+</div>
+</section>
+<!-- 4. Filter Toolbar -->
+<section class="space-y-4">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<!-- Category Pill Chips -->
+<div class="flex flex-wrap items-center gap-2" id="category-filters">
+<button class="category-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white shadow-xs transition-all" data-category="All" type="button">All</button>
+<button class="category-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all" data-category="Audio" type="button">Audio</button>
+<button class="category-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all" data-category="Wearables" type="button">Wearables</button>
+<button class="category-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all" data-category="Workspace" type="button">Workspace</button>
+<button class="category-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all" data-category="Smart Home" type="button">Smart Home</button>
+<button class="category-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all" data-category="Accessories" type="button">Accessories</button>
+</div>
+<!-- Controls: Price, In-Stock, Sort -->
+<div class="flex flex-wrap items-center gap-3">
+<select aria-label="Price range" class="text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/30" id="price-filter">
+<option value="all">All Prices</option>
+<option value="under-150">Under $150</option>
+<option value="150-300">$150 – $300</option>
+<option value="over-300">$300+</option>
+</select>
+<label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5">
+<input class="rounded border-slate-300 text-primary focus:ring-primary/30 h-3.5 w-3.5" id="instock-toggle" type="checkbox"/>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-200">In Stock Only</span>
+</label>
+<select aria-label="Sort products" class="text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/30" id="sort-select">
+<option value="relevance">Sort: Relevance</option>
+<option value="price-asc">Price: Low to High</option>
+<option value="price-desc">Price: High to Low</option>
+<option value="rating">Top Rated</option>
+</select>
+</div>
+</div>
+<!-- Result Count + Elasticsearch Badge -->
+<div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+<div class="flex items-center gap-2">
+<span class="font-medium text-slate-700 dark:text-slate-200 tabular-nums" id="result-count">Showing 8 products</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold text-[11px]">
+<span class="material-symbols-outlined text-[13px]">search</span>
+            via Elasticsearch
+          </span>
+</div>
+</div>
+</section>
+<!-- 5. Responsive 4-Column Product Card Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="catalog-grid">
+<!-- Card 1: Audio -->
+<article class="product-card group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200" data-category="Audio" data-instock="true" data-price="299" data-rating="4.9">
+<div>
+<div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Studio product photography of matte-black wireless over-ear noise-canceling headphones resting on a clean light gray architectural surface. Soft diffused daylight highlights the brushed aluminum hinges and memory foam earcups. Minimalist modern e-commerce aesthetic with crisp shadows, high-key lighting, and subtle indigo accent details." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1D0qSWX7mgq3G1zh99RA2Eg2Za5Gpz4K5ZbyBd9l6h-HJv_rgachedvD-vCccShvghyGPOD2_fgeg_liznbnSDBzww6C0ITURyiLgRoau-U1zx4YXFWuzuhCDndM8MykooKp6GOzlNdDlBLJbUZ9V18pKWGt78waEMbfkfisnqBRGYpAehLD42I40W3A_Q1VmWkPyblmJlVqQ-nr7eliUnapdbvIfy4_OK6PW_T3AGV3oJxDFKawgdVAMdn0"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs border border-slate-200/60 dark:border-slate-700">Audio</span>
+<button aria-label="Toggle wishlist" class="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-slate-400 hover:text-primary transition-colors border border-slate-200/60 dark:border-slate-700" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-1">Aether ANC Studio Headphones</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">Adaptive hybrid noise cancellation with 40-hour battery life and spatial audio.</p>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs mb-3">
+<div class="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-medium tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+<span class="text-slate-400">(128)</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span>In Stock</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+<span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">$299.00</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" type="button">Details</button>
+<button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-95 active:scale-95 transition-all" type="button">Buy Now</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 2: Wearables -->
+<article class="product-card group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200" data-category="Wearables" data-instock="true" data-price="349" data-rating="4.8">
+<div>
+<div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Clean studio photograph of a titanium minimalist smartwatch with a dark OLED display and woven charcoal strap on a bright neutral surface. Soft overhead lighting emphasizes the chamfered metal bezel and sapphire glass. Modern high-craft e-commerce aesthetic with crisp white background and subtle slate shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDhWZR9g5cjnEYtn7MzaSu3CJ1tpVFGiGlSonccJ8Q6YDW9YVf579ttXXmcxcol433WDnxyt8vaCtMHE8kBBWjT0LZqYZ1AkJQ7sqJ_1FU2uPLF8coby352qlEeC4PHTOQCiOWacT_H6__6enST8H7VZkdyPIAmx0ahpq6Xd3JXz-yyGBOYwBDPCN3IZhYPkxT0hg3MabZZlacOrRGcGyNM23wQw3OT6k-_0bT2h-b-8dZ9w1Sn5RkClynYyU"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs border border-slate-200/60 dark:border-slate-700">Wearables</span>
+<button aria-label="Toggle wishlist" class="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-slate-400 hover:text-primary transition-colors border border-slate-200/60 dark:border-slate-700" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-1">Chronos Titanium Watch</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">Grade-5 titanium case with dual-frequency GPS and 7-day battery endurance.</p>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs mb-3">
+<div class="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-medium tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.8</span>
+<span class="text-slate-400">(94)</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span>In Stock</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+<span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">$349.00</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" type="button">Details</button>
+<button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-95 active:scale-95 transition-all" type="button">Buy Now</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 3: Workspace -->
+<article class="product-card group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200" data-category="Workspace" data-instock="true" data-price="189" data-rating="4.9">
+<div>
+<div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Overhead studio shot of a compact 75-percent mechanical keyboard with anodized aluminum frame and matte slate-gray keycaps with subtle indigo accent key. Set on a clean off-white desk surface with soft natural daylight. Minimalist developer workspace aesthetic with crisp geometry." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOb45E5w7JR8YHfAnF7cUf28a8HG3xnNGjuGUStdGgQmVC5d4FZyEQ2zkn6mZ8DjhHtBtukWfoq8DIxzBp2G5fPFerKPXLIOLscYDV59FNSp1yPvyLp58wwFvdmamyBuEgLgkbq3feoqDbAs652rgxS0A_Y3fqWTaTCuB15JC3hsPFu60mlE77qkoB94_hW5B_WThFnc5RbaUXMmSe2nGpIWahZxF6wxaOQn79LH3fNP6S0SZe4nCF2vayVGs"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs border border-slate-200/60 dark:border-slate-700">Workspace</span>
+<button aria-label="Toggle wishlist" class="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-slate-400 hover:text-primary transition-colors border border-slate-200/60 dark:border-slate-700" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-1">Keycraft Pro 75% Mechanical</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">Hot-swappable tactile switches, gasket mount, and tri-mode wireless connectivity.</p>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs mb-3">
+<div class="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-medium tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+<span class="text-slate-400">(215)</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span>In Stock</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+<span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">$189.00</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" type="button">Details</button>
+<button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-95 active:scale-95 transition-all" type="button">Buy Now</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 4: Smart Home -->
+<article class="product-card group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200" data-category="Smart Home" data-instock="true" data-price="129" data-rating="4.7">
+<div>
+<div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Minimalist architectural desk lamp with a slim matte-black aluminum arm and warm diffused LED light bar on a pristine white surface. Soft studio lighting creates clean geometric shadows. Modern industrial design aesthetic for a high-craft e-commerce catalog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAl8TmLZsTri3uEoBPMwAOfyxFLCFF5zGaEyx8J1TdVsNZbUy0bqv7TWv8QZo6vp5ivESLALbRTUB9Evf3RC_Jb1IrEtPOuNUKbGfsUN3c-C3EJ8Q_xqD9UvK0Z3QYJyRVlhESAzGSOCpzlxUS30i8KTJx_GX7GfI1O0KqHDToWRiAwmEPBLeDghMjRkvkpoQxXAFVLPqkZRRnd9an2iDLz5gRhDWYogrhfIfDGoFEkeW9C84KiJzoH1RpOiKc"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs border border-slate-200/60 dark:border-slate-700">Smart Home</span>
+<button aria-label="Toggle wishlist" class="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-slate-400 hover:text-primary transition-colors border border-slate-200/60 dark:border-slate-700" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-1">Lumina Smart Desk Light</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">Auto-dimming ambient light sensor with Matter &amp; Thread smart home support.</p>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs mb-3">
+<div class="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-medium tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.7</span>
+<span class="text-slate-400">(63)</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span>In Stock</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+<span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">$129.00</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" type="button">Details</button>
+<button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-95 active:scale-95 transition-all" type="button">Buy Now</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 5: Accessories -->
+<article class="product-card group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200" data-category="Accessories" data-instock="true" data-price="149" data-rating="4.8">
+<div>
+<div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Precision-machined space-gray aluminum Thunderbolt 4 dock with braided USB-C cable on a clean light gray studio table. Crisp high-key lighting highlights the anodized finish and port layout. Modern developer hardware e-commerce photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBg3wP6HJ9WOiz56wAGQCXs8eotTbTMNdZzTteTePhJ3WSPNqQ3TRNAZVK5xghf2RyVEb1AFV7_PcpUbKEuOpti8NDW-IN2s3xUu2wuS5qNx6Fwcumcyjfs32t1ylbupaSnMWoKitPIIJNFDGTepPUzFA3F3VihhdggquTIMNVw0qokvB4DcgZYh3P1_J7Pz-0rHbfZBz3_M6MLjQhnlzVtBn0Fm6AxNoZq7fEj7Z1GA1QpNiottNJCH9Bab-I"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs border border-slate-200/60 dark:border-slate-700">Accessories</span>
+<button aria-label="Toggle wishlist" class="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-slate-400 hover:text-primary transition-colors border border-slate-200/60 dark:border-slate-700" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-1">Nexus Thunderbolt 4 Hub</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">96W host charging, dual 4K 60Hz display output, and 2.5GbE Ethernet.</p>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs mb-3">
+<div class="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-medium tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.8</span>
+<span class="text-slate-400">(112)</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span>In Stock</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+<span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">$149.00</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" type="button">Details</button>
+<button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-95 active:scale-95 transition-all" type="button">Buy Now</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 6: Audio (Out of Stock example) -->
+<article class="product-card group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200" data-category="Audio" data-instock="false" data-price="179" data-rating="4.6">
+<div>
+<div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Compact wireless earbuds in a matte-indigo charging case open on a clean white studio pedestal. Soft diffused daylight reveals the ergonomic acoustic nozzles and brushed metal hinge. Crisp minimalist tech product photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRNhdsXFGam_USsgN59xP49Sys551z0UK9hIuAvitaXAY4hT3Y9RfTxDOtQBTaSR4DhHlDbcmHAkhhLuxwnJPSNjYzmB5e5bVt6Q9bko9qAfWtxRpFT0R93DFc_0HKnJbcyvKnW_fH02Zmjl2n8IoBRjbvQwQ5t_FMJ9ZHCgp8ZOmtpk-qnKvwCIXhOf9pPjOhCy4R7WQrOB9dAo4BUBxavHIgR7wofzS-kid_opxUCs4L4M66D6wfIwY6tGs"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs border border-slate-200/60 dark:border-slate-700">Audio</span>
+<button aria-label="Toggle wishlist" class="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-slate-400 hover:text-primary transition-colors border border-slate-200/60 dark:border-slate-700" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-1">Pulse Air Lossless Buds</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">11mm planar drivers with multipoint Bluetooth 5.4 and IPX5 water resistance.</p>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs mb-3">
+<div class="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-medium tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.6</span>
+<span class="text-slate-400">(78)</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+<span class="w-2 h-2 rounded-full bg-amber-500"></span>
+<span>Restocking</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+<span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">$179.00</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" type="button">Details</button>
+<button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-95 active:scale-95 transition-all" type="button">Buy Now</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 7: Workspace -->
+<article class="product-card group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200" data-category="Workspace" data-instock="true" data-price="429" data-rating="4.9">
+<div>
+<div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Ultra-thin 27-inch 4K IPS studio monitor with narrow bezels mounted on a minimalist brushed aluminum stand against a clean off-white wall. Soft natural studio lighting with crisp color accuracy and modern workspace aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkNpsnwAZMe9i_2NfwHuTNvTHwd2kRop-auPBesR70cC1dS3TpxwE9VBgDM8lpAqoX0W-lty9fplpWU4EfWf_5EEq-msxgrxBHgHlfE1ujePjUb00mwcrxrDohQkjZZG0hhdBAi7qaI8eCJR2H80emj2wUe1G8J5bJLby8VWStQYBfcg0z00YdziQG2CmIuhXj_jinfo7P2QM5IhfC8orJ9mYuu3GvrkpAjenO8W_AjGRqo2lAlSQfut4ujuo"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs border border-slate-200/60 dark:border-slate-700">Workspace</span>
+<button aria-label="Toggle wishlist" class="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-slate-400 hover:text-primary transition-colors border border-slate-200/60 dark:border-slate-700" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-1">Clarity 27" 4K Studio Display</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">99% DCI-P3 color gamut, anti-reflective matte glass, and USB-C 90W power.</p>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs mb-3">
+<div class="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-medium tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+<span class="text-slate-400">(156)</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span>In Stock</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+<span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">$429.00</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" type="button">Details</button>
+<button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-95 active:scale-95 transition-all" type="button">Buy Now</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 8: Accessories -->
+<article class="product-card group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200" data-category="Accessories" data-instock="true" data-price="89" data-rating="4.7">
+<div>
+<div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Minimalist 3-in-1 magnetic wireless charging stand crafted from slate-gray anodized aluminum and soft-touch fabric on a clean white surface. High-key studio lighting with subtle shadows, modern e-commerce product photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUG8-3oOggeSTPP9XZhgM8FZmS35UCuADomgyuEhCB06dMcvKDJotZLl4hT2D_Zah83t1xRv4RXbtETpZcJZEeVYa3iwjpDFGDjtz__d2kezQPS8nnICQ6Nh4QNUSwwlugxA4NABy_1wjUQWK_NEPixPfnPDlqKvuVXcmd156N2HPqem1uEKcHnvO0AzPBFI9AF2DyjLsTih2_t6s18MhOis9hAyPA3QbawsrLSLk0005Esw9fqaCUivwK0vc"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs border border-slate-200/60 dark:border-slate-700">Accessories</span>
+<button aria-label="Toggle wishlist" class="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-slate-400 hover:text-primary transition-colors border border-slate-200/60 dark:border-slate-700" type="button">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</button>
+</div>
+<h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-1">MagDock 3-in-1 Qi2 Stand</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">15W Qi2 magnetic fast charging for phone, watch, and wireless earbuds.</p>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs mb-3">
+<div class="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-medium tabular-nums">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.7</span>
+<span class="text-slate-400">(89)</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span>In Stock</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+<span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">$89.00</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" type="button">Details</button>
+<button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-95 active:scale-95 transition-all" type="button">Buy Now</button>
+</div>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- 6. Minimal Clean Footer -->
+<footer class="w-full bg-white dark:bg-background-dark border-t border-slate-200 dark:border-slate-800 mt-12">
+<div class="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+<p class="text-xs text-slate-500 dark:text-slate-400">© 2025 VersionNext Commerce. All rights reserved.</p>
+<nav class="flex flex-wrap items-center gap-6 text-xs font-medium">
+<a class="text-primary font-semibold" href="#">Shop</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors duration-200" href="#">Orders</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors duration-200" href="#">Push Console</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors duration-200" href="#">Privacy</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors duration-200" href="#">Terms</a>
+</nav>
+</div>
+</footer>
+<script>
+    // Keyboard shortcut '/' to focus search
+    const searchInput = document.getElementById('search-input');
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput?.focus();
+      }
+    });
+
+    // Dark mode toggle
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle?.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Elasticsearch Reindex micro-interaction
+    const reindexBtn = document.getElementById('reindex-btn');
+    const reindexIcon = document.getElementById('reindex-icon');
+    const reindexLabel = document.getElementById('reindex-label');
+    reindexBtn?.addEventListener('click', () => {
+      reindexIcon.classList.add('animate-spin');
+      reindexLabel.textContent = 'Indexing...';
+      setTimeout(() => {
+        reindexIcon.classList.remove('animate-spin');
+        reindexLabel.textContent = 'Reindex';
+      }, 900);
+    });
+
+    // Wishlist heart toggle
+    document.querySelectorAll('.wishlist-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isFilled = icon.style.fontVariationSettings.includes("'FILL' 1");
+        icon.style.fontVariationSettings = isFilled ? "'FILL' 0" : "'FILL' 1";
+        btn.classList.toggle('text-primary', !isFilled);
+        btn.classList.toggle('text-slate-400', isFilled);
+      });
+    });
+
+    // Cart count increment on Buy Now
+    const cartBadge = document.getElementById('cart-badge');
+    document.querySelectorAll('.buy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const current = parseInt(cartBadge.textContent || '0', 10);
+        cartBadge.textContent = String(current + 1);
+      });
+    });
+
+    // Client-side filtering (Category, Price, In-Stock, Search)
+    const cards = Array.from(document.querySelectorAll('.product-card'));
+    const categoryChips = document.querySelectorAll('.category-chip');
+    const priceFilter = document.getElementById('price-filter');
+    const instockToggle = document.getElementById('instock-toggle');
+    const resultCount = document.getElementById('result-count');
+    let activeCategory = 'All';
+
+    function applyFilters() {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      const priceVal = priceFilter?.value || 'all';
+      const onlyInStock = instockToggle?.checked || false;
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const cat = card.dataset.category;
+        const price = parseFloat(card.dataset.price || '0');
+        const inStock = card.dataset.instock === 'true';
+        const text = card.textContent.toLowerCase();
+
+        const matchCat = activeCategory === 'All' || cat === activeCategory;
+        const matchQuery = !query || text.includes(query);
+        const matchStock = !onlyInStock || inStock;
+        const matchPrice =
+          priceVal === 'all' ||
+          (priceVal === 'under-150' && price < 150) ||
+          (priceVal === '150-300' && price >= 150 && price <= 300) ||
+          (priceVal === 'over-300' && price > 300);
+
+        const show = matchCat && matchQuery && matchStock && matchPrice;
+        card.classList.toggle('hidden', !show);
+        if (show) visible++;
+      });
+
+      resultCount.textContent = `Showing ${visible} product${visible === 1 ? '' : 's'}`;
+    }
+
+    categoryChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeCategory = chip.dataset.category;
+        categoryChips.forEach((c) => {
+          const isActive = c === chip;
+          c.className = isActive
+            ? 'category-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white shadow-xs transition-all'
+            : 'category-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all';
+        });
+        applyFilters();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyFilters);
+    priceFilter?.addEventListener('change', applyFilters);
+    instockToggle?.addEventListener('change', applyFilters);
+  </script>
+</body></html>

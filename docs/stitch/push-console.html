@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FCM Push Console &amp; Orders Hub — VersionNext Commerce</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#4F46E5",
+            "background-light": "#f6f6f8",
+            "background-dark": "#121121",
+          },
+          fontFamily: {
+            "display": ["Public Sans"],
+            "mono": ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Public Sans', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-slate-900 antialiased min-h-screen flex flex-col">
+<!-- Sticky Glassmorphic TopNavBar -->
+<header class="sticky top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-6">
+<a class="text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap" href="#">VersionNext Commerce</a>
+<div class="hidden md:flex items-center relative w-64">
+<span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 pointer-events-none">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-100 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Search orders, tokens, SKUs..." type="text"/>
+</div>
+</div>
+<!-- Center: Navigation Links -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 py-1" href="#">Shop</a>
+<a class="text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 py-1" href="#">Orders</a>
+<a class="text-sm text-primary font-semibold border-b-2 border-primary pb-1 transition-all duration-200" href="#">Push Console</a>
+</nav>
+<!-- Right: Trailing Icon Actions -->
+<div class="flex items-center gap-1.5">
+<button aria-label="Notifications" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+</button>
+<button aria-label="Dark mode" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[22px]">dark_mode</span>
+</button>
+<button aria-label="Favorites" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[22px]">favorite</span>
+</button>
+<button aria-label="Shopping cart" class="relative p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[22px]">shopping_cart</span>
+<span class="absolute top-1 right-1 bg-primary text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center tabular-nums">2</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 space-y-8">
+<!-- Header Row -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+<div>
+<h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">FCM Push Console &amp; Orders Hub</h1>
+<p class="mt-1 text-sm text-slate-500">Manage registered device tokens, dispatch test push payloads, and monitor real-time notification delivery.</p>
+</div>
+<div class="inline-flex items-center gap-2.5 self-start lg:self-auto px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+<span>MOCK MODE — Set Firebase env vars for live push</span>
+</div>
+</div>
+<!-- 4 Compact KPI Stat Cards -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- KPI 1 -->
+<div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Orders</span>
+<span class="material-symbols-outlined text-slate-400 text-lg">receipt_long</span>
+</div>
+<div class="mt-2 flex items-baseline gap-2.5">
+<span class="text-2xl font-bold text-slate-900 tabular-nums">142</span>
+<span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+12% this week</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Devices</span>
+<span class="material-symbols-outlined text-slate-400 text-lg">devices</span>
+</div>
+<div class="mt-2 flex items-baseline gap-2.5">
+<span class="text-2xl font-bold text-slate-900 tabular-nums" id="kpi-active-devices">8</span>
+<span class="text-xs text-slate-500">3 Android · 3 iOS · 2 Web</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pushes Sent</span>
+<span class="material-symbols-outlined text-slate-400 text-lg">send</span>
+</div>
+<div class="mt-2 flex items-baseline gap-2.5">
+<span class="text-2xl font-bold text-slate-900 tabular-nums" id="kpi-pushes-sent">1,284</span>
+<span class="text-xs text-slate-500">Last 24h: 64</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Delivery Rate</span>
+<span class="material-symbols-outlined text-emerald-500 text-lg">verified</span>
+</div>
+<div class="mt-2 flex items-baseline gap-2.5">
+<span class="text-2xl font-bold text-slate-900 tabular-nums">99.4%</span>
+<span class="text-xs text-slate-500 tabular-nums">1,276 delivered</span>
+</div>
+</div>
+</section>
+<!-- Main 2-Column Grid -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Column (5 cols) -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Register Device Token Card -->
+<div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+<div class="flex items-center justify-between mb-5">
+<div>
+<h2 class="text-base font-bold text-slate-900">Register Device Token</h2>
+<p class="text-xs text-slate-500 mt-0.5">Add a test or QA device to receive FCM payloads.</p>
+</div>
+<span class="material-symbols-outlined text-primary text-xl">add_to_home_screen</span>
+</div>
+<form class="space-y-4" id="register-device-form">
+<!-- Platform Selector Pills -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-2">Platform</label>
+<div class="grid grid-cols-3 gap-2" id="platform-pills">
+<button class="platform-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-primary bg-primary/10 text-primary transition-all" data-platform="Android" type="button">
+<span class="material-symbols-outlined text-base">android</span>
+                  Android
+                </button>
+<button class="platform-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all" data-platform="iOS" type="button">
+<span class="material-symbols-outlined text-base">phone_iphone</span>
+                  iOS
+                </button>
+<button class="platform-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all" data-platform="Web" type="button">
+<span class="material-symbols-outlined text-base">language</span>
+                  Web
+                </button>
+</div>
+</div>
+<!-- Device Name -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="device-name">Device Name</label>
+<input class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" id="device-name" required="" type="text" value="Pixel 8 Pro — QA"/>
+</div>
+<!-- Optional Email -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="device-email">Optional Email</label>
+<input class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" id="device-email" type="email" value="elena.vance@versionnext.dev"/>
+</div>
+<!-- FCM Token -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="block text-xs font-semibold text-slate-700" for="fcm-token">FCM Token</label>
+<button class="text-xs font-semibold text-primary hover:underline" id="generate-token-btn" type="button">Generate Sample Token</button>
+</div>
+<input class="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" id="fcm-token" required="" type="text" value="fcm_e8a9c4b2109f7d3a8e12c5b6a4f21"/>
+</div>
+<button class="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-lg">app_registration</span>
+              Register Device
+            </button>
+</form>
+</div>
+<!-- Registered Devices List Card -->
+<div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-base font-bold text-slate-900">Registered Devices</h2>
+<span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full tabular-nums" id="device-count-badge">4 active</span>
+</div>
+<div class="divide-y divide-slate-100" id="registered-devices-list">
+<!-- Device 1 -->
+<div class="py-3 flex items-center justify-between gap-3 device-row">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+<span class="material-symbols-outlined text-lg">android</span>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-semibold text-slate-900 truncate">Pixel 8 Pro</p>
+<p class="text-xs font-mono text-slate-500 truncate">fcm_e8a9...4f21</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Active
+                </span>
+<button class="remove-device-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Remove device" type="button">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+<!-- Device 2 -->
+<div class="py-3 flex items-center justify-between gap-3 device-row">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+<span class="material-symbols-outlined text-lg">phone_iphone</span>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-semibold text-slate-900 truncate">iPhone 15 Pro</p>
+<p class="text-xs font-mono text-slate-500 truncate">fcm_91c2...8b04</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Active
+                </span>
+<button class="remove-device-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Remove device" type="button">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+<!-- Device 3 -->
+<div class="py-3 flex items-center justify-between gap-3 device-row">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+<span class="material-symbols-outlined text-lg">language</span>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-semibold text-slate-900 truncate">Chrome Desktop</p>
+<p class="text-xs font-mono text-slate-500 truncate">fcm_44d1...19e3</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Active
+                </span>
+<button class="remove-device-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Remove device" type="button">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+<!-- Device 4 -->
+<div class="py-3 flex items-center justify-between gap-3 device-row">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+<span class="material-symbols-outlined text-lg">android</span>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-semibold text-slate-900 truncate">Galaxy S24</p>
+<p class="text-xs font-mono text-slate-500 truncate">fcm_77f0...3c9a</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Active
+                </span>
+<button class="remove-device-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Remove device" type="button">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column (7 cols) -->
+<div class="lg:col-span-7">
+<div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+<div class="flex items-center justify-between mb-5">
+<div>
+<h2 class="text-base font-bold text-slate-900">Send Test FCM Payload</h2>
+<p class="text-xs text-slate-500 mt-0.5">Compose and dispatch a structured push notification to registered devices.</p>
+</div>
+<span class="material-symbols-outlined text-primary text-xl">rocket_launch</span>
+</div>
+<form class="space-y-4" id="send-push-form">
+<!-- Order ID Select -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="order-select">Order ID</label>
+<select class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary tabular-nums" id="order-select">
+<option value="ORD-20261219-4821">ORD-20261219-4821 — Elena Vance ($1,018.82)</option>
+<option value="ORD-20261219-4820">ORD-20261219-4820 — Marcus Chen ($349.00)</option>
+<option value="ORD-20261219-4819">ORD-20261219-4819 — Sophia Patel ($2,140.50)</option>
+<option value="ORD-20261219-4818">ORD-20261219-4818 — Liam O'Connor ($89.99)</option>
+</select>
+</div>
+<!-- Notification Title -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="notif-title">Notification Title</label>
+<input class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" id="notif-title" required="" type="text" value="Order Confirmed &amp; Preparing Dispatch"/>
+</div>
+<!-- Notification Message -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="notif-body">Notification Message</label>
+<textarea class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" id="notif-body" required="" rows="3">Your VersionNext order #4821 is packed and ready for carrier pickup.</textarea>
+</div>
+<!-- Live JSON Payload Preview -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-xs font-semibold text-slate-700">Live JSON Payload Preview</span>
+<span class="text-[11px] font-mono text-slate-400">application/json</span>
+</div>
+<pre class="bg-slate-900 text-slate-100 rounded-lg p-4 text-xs font-mono overflow-x-auto leading-relaxed border border-slate-800" id="json-preview"></pre>
+</div>
+<div class="pt-1 flex items-center justify-between gap-4">
+<span class="text-xs text-slate-500">Targets: <strong class="text-slate-700">All 4 active devices</strong></span>
+<button class="py-2.5 px-6 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99] inline-flex items-center gap-2" type="submit">
+<span class="material-symbols-outlined text-lg">send</span>
+                Send Push
+              </button>
+</div>
+</form>
+</div>
+</div>
+</section>
+<!-- Full-Width Notification Dispatch Log Table Card -->
+<section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+<div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+<div>
+<h2 class="text-base font-bold text-slate-900">Notification Dispatch Log</h2>
+<p class="text-xs text-slate-500 mt-0.5">Real-time audit trail of FCM push dispatches and delivery statuses.</p>
+</div>
+<span class="text-xs font-medium text-slate-500">Showing latest dispatches</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+<th class="py-3 px-6">Time</th>
+<th class="py-3 px-4">Order ID</th>
+<th class="py-3 px-4">Channel</th>
+<th class="py-3 px-4">Mode</th>
+<th class="py-3 px-4">Title &amp; Message</th>
+<th class="py-3 px-4">Targets</th>
+<th class="py-3 px-6 text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 text-sm" id="dispatch-log-body">
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3.5 px-6 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">14:32:08</td>
+<td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-900 tabular-nums whitespace-nowrap">ORD-20261219-4821</td>
+<td class="py-3.5 px-4 text-xs font-semibold text-slate-700">FCM</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Mock</span>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<p class="text-xs font-semibold text-slate-900 truncate">Order Confirmed &amp; Preparing Dispatch</p>
+<p class="text-xs text-slate-500 truncate">Your VersionNext order #4821 is packed and ready for carrier pickup.</p>
+</td>
+<td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">3 devices</td>
+<td class="py-3.5 px-6 text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Delivered</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3.5 px-6 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">14:18:42</td>
+<td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-900 tabular-nums whitespace-nowrap">ORD-20261219-4820</td>
+<td class="py-3.5 px-4 text-xs font-semibold text-slate-700">FCM</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Mock</span>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<p class="text-xs font-semibold text-slate-900 truncate">Out for Delivery</p>
+<p class="text-xs text-slate-500 truncate">Courier is 4 stops away with your VersionNext package.</p>
+</td>
+<td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">2 devices</td>
+<td class="py-3.5 px-6 text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Delivered</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3.5 px-6 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">13:55:19</td>
+<td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-900 tabular-nums whitespace-nowrap">ORD-20261219-4819</td>
+<td class="py-3.5 px-4 text-xs font-semibold text-slate-700">FCM</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Mock</span>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<p class="text-xs font-semibold text-slate-900 truncate">Payment Verified</p>
+<p class="text-xs text-slate-500 truncate">We received your payment of $2,140.50 for order #4819.</p>
+</td>
+<td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">4 devices</td>
+<td class="py-3.5 px-6 text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Delivered</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3.5 px-6 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">12:40:03</td>
+<td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-900 tabular-nums whitespace-nowrap">ORD-20261219-4818</td>
+<td class="py-3.5 px-4 text-xs font-semibold text-slate-700">FCM</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Mock</span>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<p class="text-xs font-semibold text-slate-900 truncate">Order Delivered</p>
+<p class="text-xs text-slate-500 truncate">Your package was left at the front reception desk.</p>
+</td>
+<td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">1 device</td>
+<td class="py-3.5 px-6 text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Delivered</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Bottom: Tabbed Architecture Explainer Card -->
+<section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+<div class="px-6 pt-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="pb-3 sm:pb-4">
+<h2 class="text-base font-bold text-slate-900">FCM Architecture &amp; Integration Guide</h2>
+<p class="text-xs text-slate-500 mt-0.5">Engineering reference for Android, iOS, and Web push token lifecycles.</p>
+</div>
+<div class="flex items-center gap-6" id="arch-tabs">
+<button class="arch-tab pb-3.5 text-xs font-semibold text-primary border-b-2 border-primary transition-colors" data-tab="lifecycle" type="button">Token Lifecycle</button>
+<button class="arch-tab pb-3.5 text-xs font-semibold text-slate-500 hover:text-slate-900 border-b-2 border-transparent transition-colors" data-tab="fg-bg" type="button">Foreground vs Background</button>
+<button class="arch-tab pb-3.5 text-xs font-semibold text-slate-500 hover:text-slate-900 border-b-2 border-transparent transition-colors" data-tab="snippets" type="button">Setup Snippets</button>
+</div>
+</div>
+<div class="p-6">
+<!-- Tab 1: Token Lifecycle -->
+<div class="arch-panel grid grid-cols-1 md:grid-cols-3 gap-6" id="tab-lifecycle">
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
+<div class="flex items-center gap-2 text-primary font-semibold text-xs mb-2">
+<span class="material-symbols-outlined text-base">key</span>
+              1. Registration &amp; Minting
+            </div>
+<p class="text-xs text-slate-600 leading-relaxed">
+              On app launch, the client SDK requests notification permissions and mints a unique FCM registration token. Persist this token to VersionNext's <code class="font-mono text-slate-800">/api/fcm/register</code> endpoint with platform metadata.
+            </p>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
+<div class="flex items-center gap-2 text-primary font-semibold text-xs mb-2">
+<span class="material-symbols-outlined text-base">sync</span>
+              2. Token Refresh Handling
+            </div>
+<p class="text-xs text-slate-600 leading-relaxed">
+              Tokens rotate periodically on app restore, OS updates, or data clear. Always listen to <code class="font-mono text-slate-800">onNewToken()</code> (Android) and <code class="font-mono text-slate-800">didReceiveRegistrationToken</code> (iOS) to upsert the latest token.
+            </p>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
+<div class="flex items-center gap-2 text-primary font-semibold text-xs mb-2">
+<span class="material-symbols-outlined text-base">cleaning_services</span>
+              3. Stale Token Pruning
+            </div>
+<p class="text-xs text-slate-600 leading-relaxed">
+              When Firebase Admin returns <code class="font-mono text-slate-800">messaging/registration-token-not-registered</code>, automatically mark the device inactive in PostgreSQL to keep delivery rates above 99%.
+            </p>
+</div>
+</div>
+<!-- Tab 2: Foreground vs Background -->
+<div class="arch-panel hidden grid grid-cols-1 md:grid-cols-2 gap-6" id="tab-fg-bg">
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
+<h3 class="text-xs font-bold text-slate-900 mb-2">Foreground Delivery</h3>
+<p class="text-xs text-slate-600 leading-relaxed">
+              When the app is active in the foreground, FCM delivers the payload directly to your app's message handler (<code class="font-mono text-slate-800">onMessageReceived</code>) without showing a system tray banner. Use an in-app toast or live order status banner.
+            </p>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
+<h3 class="text-xs font-bold text-slate-900 mb-2">Background &amp; Terminated</h3>
+<p class="text-xs text-slate-600 leading-relaxed">
+              When backgrounded, the OS system tray displays the <code class="font-mono text-slate-800">notification</code> block automatically. Tapping it launches the app and passes the <code class="font-mono text-slate-800">data</code> payload (<code class="font-mono text-slate-800">orderId</code>, <code class="font-mono text-slate-800">status</code>) for deep-linking.
+            </p>
+</div>
+</div>
+<!-- Tab 3: Setup Snippets -->
+<div class="arch-panel hidden" id="tab-snippets">
+<pre class="bg-slate-900 text-slate-100 rounded-lg p-4 text-xs font-mono overflow-x-auto leading-relaxed">// Node.js Firebase Admin SDK Dispatch
+import admin from "firebase-admin";
+
+await admin.messaging().sendEachForMulticast({
+  tokens: activeDeviceTokens,
+  notification: {
+    title: "Order Confirmed &amp; Preparing Dispatch",
+    body: "Your VersionNext order #4821 is packed and ready."
+  },
+  data: {
+    orderId: "ORD-20261219-4821",
+    status: "PREPARING_DISPATCH"
+  }
+});</pre>
+</div>
+</div>
+</section>
+</main>
+<!-- Minimal Footer -->
+<footer class="w-full bg-white border-t border-slate-200 mt-auto">
+<div class="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+<p class="text-xs text-slate-500">© 2025 VersionNext Commerce. All rights reserved.</p>
+<div class="flex items-center gap-6 text-xs">
+<a class="text-slate-500 hover:text-slate-900 transition-colors duration-200" href="#">Shop</a>
+<a class="text-slate-500 hover:text-slate-900 transition-colors duration-200" href="#">Orders</a>
+<a class="text-primary font-semibold transition-colors duration-200" href="#">Push Console</a>
+<a class="text-slate-500 hover:text-slate-900 transition-colors duration-200" href="#">Privacy</a>
+<a class="text-slate-500 hover:text-slate-900 transition-colors duration-200" href="#">Terms</a>
+</div>
+</div>
+</footer>
+<script>
+    // Platform selector pills
+    let selectedPlatform = 'Android';
+    const platformIcons = { Android: 'android', iOS: 'phone_iphone', Web: 'language' };
+    document.querySelectorAll('.platform-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedPlatform = btn.dataset.platform;
+        document.querySelectorAll('.platform-pill').forEach(b => {
+          b.classList.remove('border-primary', 'bg-primary/10', 'text-primary');
+          b.classList.add('border-slate-200', 'bg-white', 'text-slate-600');
+        });
+        btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-600');
+        btn.classList.add('border-primary', 'bg-primary/10', 'text-primary');
+      });
+    });
+
+    // Generate Sample Token
+    document.getElementById('generate-token-btn').addEventListener('click', () => {
+      const hex = Array.from({ length: 28 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+      document.getElementById('fcm-token').value = `fcm_${hex}`;
+    });
+
+    // Register Device
+    const devicesList = document.getElementById('registered-devices-list');
+    const deviceCountBadge = document.getElementById('device-count-badge');
+    const kpiActiveDevices = document.getElementById('kpi-active-devices');
+
+    function updateDeviceCounts() {
+      const count = devicesList.querySelectorAll('.device-row').length;
+      deviceCountBadge.textContent = `${count} active`;
+      kpiActiveDevices.textContent = count + 4;
+    }
+
+    devicesList.addEventListener('click', (e) => {
+      const removeBtn = e.target.closest('.remove-device-btn');
+      if (removeBtn) {
+        removeBtn.closest('.device-row').remove();
+        updateDeviceCounts();
+      }
+    });
+
+    document.getElementById('register-device-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('device-name').value.trim();
+      const token = document.getElementById('fcm-token').value.trim();
+      if (!name || !token) return;
+
+      const shortToken = token.length > 14 ? `${token.slice(0, 8)}...${token.slice(-4)}` : token;
+      const icon = platformIcons[selectedPlatform] || 'devices';
+
+      const row = document.createElement('div');
+      row.className = 'py-3 flex items-center justify-between gap-3 device-row';
+      row.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+            <span class="material-symbols-outlined text-lg">${icon}</span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-slate-900 truncate"></p>
+            <p class="text-xs font-mono text-slate-500 truncate"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Active
+          </span>
+          <button type="button" class="remove-device-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Remove device">
+            <span class="material-symbols-outlined text-lg">delete</span>
+          </button>
+        </div>
+      `;
+      row.querySelectorAll('p')[0].textContent = name;
+      row.querySelectorAll('p')[1].textContent = shortToken;
+      devicesList.prepend(row);
+      updateDeviceCounts();
+    });
+
+    // Live JSON Payload Preview
+    const orderSelect = document.getElementById('order-select');
+    const notifTitle = document.getElementById('notif-title');
+    const notifBody = document.getElementById('notif-body');
+    const jsonPreview = document.getElementById('json-preview');
+
+    function updateJsonPreview() {
+      const payload = {
+        to: "fcm_e8a9c4b2109f7d3a8e12c5b6a4f21",
+        notification: {
+          title: notifTitle.value,
+          body: notifBody.value
+        },
+        data: {
+          orderId: orderSelect.value,
+          status: "PREPARING_DISPATCH"
+        }
+      };
+      jsonPreview.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    [orderSelect, notifTitle, notifBody].forEach(el => el.addEventListener('input', updateJsonPreview));
+    updateJsonPreview();
+
+    // Send Push -> prepend to Dispatch Log
+    let pushesSentCount = 1284;
+    document.getElementById('send-push-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0];
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-50/70 transition-colors bg-primary/5';
+      tr.innerHTML = `
+        <td class="py-3.5 px-6 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">${timeStr}</td>
+        <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-900 tabular-nums whitespace-nowrap"></td>
+        <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">FCM</td>
+        <td class="py-3.5 px-4">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Mock</span>
+        </td>
+        <td class="py-3.5 px-4 max-w-xs">
+          <p class="text-xs font-semibold text-slate-900 truncate"></p>
+          <p class="text-xs text-slate-500 truncate"></p>
+        </td>
+        <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${devicesList.querySelectorAll('.device-row').length} devices</td>
+        <td class="py-3.5 px-6 text-right">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Delivered</span>
+        </td>
+      `;
+      tr.querySelectorAll('td')[1].textContent = orderSelect.value;
+      tr.querySelectorAll('p')[0].textContent = notifTitle.value;
+      tr.querySelectorAll('p')[1].textContent = notifBody.value;
+      document.getElementById('dispatch-log-body').prepend(tr);
+
+      pushesSentCount += 1;
+      document.getElementById('kpi-pushes-sent').textContent = pushesSentCount.toLocaleString();
+      setTimeout(() => tr.classList.remove('bg-primary/5'), 1200);
+    });
+
+    // Architecture Tabs
+    document.querySelectorAll('.arch-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.arch-tab').forEach(t => {
+          t.classList.remove('text-primary', 'border-primary');
+          t.classList.add('text-slate-500', 'border-transparent');
+        });
+        tab.classList.remove('text-slate-500', 'border-transparent');
+        tab.classList.add('text-primary', 'border-primary');
+
+        document.querySelectorAll('.arch-panel').forEach(panel => panel.classList.add('hidden'));
+        document.getElementById(`tab-${tab.dataset.tab}`).classList.remove('hidden');
+      });
+    });
+  </script>
+</body></html>
