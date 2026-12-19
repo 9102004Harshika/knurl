@@ -482,6 +482,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         Active
                       </span>
                     )}
+                    {webPermission === "denied" && (
+                      <span
+                        title="Allow notifications for this site in your browser settings."
+                        className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--mock)]"
+                      >
+                        Blocked
+                      </span>
+                    )}
                   </div>
                   <div className="max-h-72 overflow-y-auto divide-y divide-[var(--border)]">
                     {activities.length === 0 ? (

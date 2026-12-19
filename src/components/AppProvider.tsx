@@ -215,6 +215,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const syncPermission = () => {
+      if (document.visibilityState !== "visible") return;
+      setWebPermission(
+        "Notification" in window ? Notification.permission : "unsupported"
+      );
+    };
+
+    window.addEventListener("focus", syncPermission);
+    document.addEventListener("visibilitychange", syncPermission);
+    return () => {
+      window.removeEventListener("focus", syncPermission);
+      document.removeEventListener("visibilitychange", syncPermission);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!hydrated) return;
     document.documentElement.classList.toggle("dark", theme === "dark");
     try {
@@ -406,12 +422,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       orderId: string
     ): "sent" | "denied" | "unsupported" | "pending" => {
       if (typeof window === "undefined" || !("Notification" in window)) {
+        setWebPermission("unsupported");
         return "unsupported";
       }
-      if (Notification.permission === "default") {
+      const permission = Notification.permission;
+      setWebPermission(permission);
+      if (permission === "default") {
         return "pending";
       }
-      if (Notification.permission === "denied") {
+      if (permission === "denied") {
         return "denied";
       }
       const url = `/orders?highlight=${encodeURIComponent(orderId)}`;

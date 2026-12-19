@@ -219,12 +219,16 @@ function CheckoutContent() {
     if (soundEnabled) primeOrderReceivedSound();
     setSubmitting(true);
     try {
+      const currentWebPermission =
+        typeof window !== "undefined" && "Notification" in window
+          ? Notification.permission
+          : webPermission;
       const webStatus =
-        webPermission === "granted"
+        currentWebPermission === "granted"
           ? "sent"
-          : webPermission === "denied"
+          : currentWebPermission === "denied"
           ? "denied"
-          : webPermission === "unsupported"
+          : currentWebPermission === "unsupported"
           ? "unsupported"
           : "pending";
 
@@ -297,7 +301,11 @@ function CheckoutContent() {
           toastInfo.delivered === "sent"
             ? "Concierge alert delivered to your browser."
             : toastInfo.delivered === "pending"
-            ? "Alerts are off. You can enable them from the portal header."
+            ? "Browser permission has not been granted for this site. Allow it from the portal header; if already allowed, return to this page to sync."
+            : toastInfo.delivered === "denied"
+            ? "Notifications are blocked for this site. Allow them in browser site settings; your order remains in Orders."
+            : toastInfo.delivered === "unsupported"
+            ? "This browser cannot show notifications. Your order remains in Orders."
             : "Your certificate is saved in the Order Archive.",
         variant: toastInfo.delivered === "sent" ? "success" : "info",
       }, { feedback: false });
