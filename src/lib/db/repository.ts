@@ -263,12 +263,17 @@ export async function createOrderRecord(order: Order): Promise<Order> {
 export async function listOrders(filter?: {
   status?: string;
   search?: string;
+  userId?: string;
 }): Promise<{ orders: Order[]; mode: "live" | "fallback" }> {
   const mongo = await connectMongo();
   let orders: Order[];
   if (mongo.connected) {
     await ensureMongoSeeded();
-    const docs = await OrderModel.find({}).sort({ createdAt: -1 }).lean();
+    const docs = await OrderModel.find(
+      filter?.userId ? { userId: filter.userId } : {}
+    )
+      .sort({ createdAt: -1 })
+      .lean();
     orders = docs.map((d) => stripMongoId<Order>(d));
   } else {
     orders = [...localStore.read().orders].sort((a, b) =>
@@ -276,6 +281,9 @@ export async function listOrders(filter?: {
     );
   }
 
+  if (filter?.userId) {
+    orders = orders.filter((order) => order.userId === filter.userId);
+  }
   if (filter?.status && filter.status !== "all") {
     orders = orders.filter((o) => o.status === filter.status);
   }
@@ -291,32 +299,47 @@ export async function listOrders(filter?: {
   return { orders, mode: mongo.connected ? "live" : "fallback" };
 }
 
-export async function getOrderById(orderId: string): Promise<Order | null> {
+export async function getOrderById(
+  orderId: string,
+  userId?: string
+): Promise<Order | null> {
   const mongo = await connectMongo();
   if (mongo.connected) {
     await ensureMongoSeeded();
-    const doc = await OrderModel.findOne({ orderId }).lean();
+    const doc = await OrderModel.findOne({
+      orderId,
+      ...(userId ? { userId } : {}),
+    }).lean();
     return doc ? stripMongoId<Order>(doc) : null;
   }
-  return localStore.read().orders.find((o) => o.orderId === orderId) ?? null;
+  return (
+    localStore
+      .read()
+      .orders.find(
+        (order) => order.orderId === orderId && (!userId || order.userId === userId)
+      ) ?? null
+  );
 }
 
 export async function updateOrderStatus(
   orderId: string,
-  status: OrderStatus
+  status: OrderStatus,
+  userId?: string
 ): Promise<Order | null> {
   const mongo = await connectMongo();
   if (mongo.connected) {
     await ensureMongoSeeded();
     const doc = await OrderModel.findOneAndUpdate(
-      { orderId },
+      { orderId, ...(userId ? { userId } : {}) },
       { $set: { status } },
       { new: true }
     ).lean();
     return doc ? stripMongoId<Order>(doc) : null;
   }
   const store = localStore.read();
-  const order = store.orders.find((o) => o.orderId === orderId);
+  const order = store.orders.find(
+    (item) => item.orderId === orderId && (!userId || item.userId === userId)
+  );
   if (!order) return null;
   order.status = status;
   localStore.write(store);

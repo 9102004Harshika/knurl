@@ -44,6 +44,15 @@ export interface CustomerDetails {
   notes?: string;
 }
 
+export type UserRole = "customer" | "admin";
+
+export interface CustomerAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
 export type OrderStatus =
   | "confirmed"
   | "processing"
@@ -68,6 +77,7 @@ export interface OrderNotificationSummary {
 
 export interface Order {
   orderId: string;
+  userId?: string;
   items: Array<{
     productId: string;
     sku: string;

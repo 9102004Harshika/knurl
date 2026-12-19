@@ -140,16 +140,16 @@ export async function registerWebFcmToken(options?: {
       }),
     });
 
-    if (res.ok) {
-      lastSyncedKey = syncKey;
-      try {
-        localStorage.setItem(TOKEN_STORAGE_KEY, token);
-        if (effectiveEmail) {
-          localStorage.setItem(EMAIL_STORAGE_KEY, effectiveEmail);
-        }
-      } catch {
-        // Ignore storage errors
+    if (!res.ok) return null;
+
+    lastSyncedKey = syncKey;
+    try {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      if (effectiveEmail) {
+        localStorage.setItem(EMAIL_STORAGE_KEY, effectiveEmail);
       }
+    } catch {
+      // Ignore storage errors
     }
 
     return token;

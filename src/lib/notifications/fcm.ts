@@ -4,6 +4,7 @@ import os from "os";
 import path from "path";
 import admin from "firebase-admin";
 import type { DevicePlatform, Order, OrderStatus } from "@/types";
+import { formatCurrency } from "@/lib/format";
 import {
   appendNotificationLog,
   listDeviceTokens,
@@ -375,7 +376,7 @@ export async function notifyOrderPlaced(order: {
     userEmail: order.customerEmail,
     eventType: "order_placed",
     title: `Order Confirmed · ${order.orderId}`,
-    message: `Hi ${order.customerName}, your Knurl order for $${order.total.toFixed(2)} is confirmed.`,
+    message: `Hi ${order.customerName}, your Knurl order for ${formatCurrency(order.total)} is confirmed.`,
   });
 }
 

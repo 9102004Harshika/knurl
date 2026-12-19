@@ -32,6 +32,7 @@ import type { Product } from "@/types";
 const NAV_LINKS = [
   { href: "/", label: "Collection" },
   { href: "/orders", label: "Orders" },
+  { href: "/account", label: "Account" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -58,7 +59,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     searchInputRef,
     webPermission,
     requestWebPermission,
+    syncFcmDeviceToken,
     toasts,
+    pushToast,
     dismissToast,
     activities,
     unreadCount,
@@ -89,6 +92,48 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setHapticsSupported(typeof navigator.vibrate === "function");
   }, []);
+
+  useEffect(() => {
+    if (webPermission !== "granted") return;
+    let active = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          user: { email: string } | null;
+        };
+        if (active && data.user) {
+          await syncFcmDeviceToken(data.user.email);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pathname, syncFcmDeviceToken, webPermission]);
+
+  const enableAlerts = async () => {
+    try {
+      const response = await fetch("/api/auth/session", { cache: "no-store" });
+      const data = (await response.json()) as {
+        user: { email: string } | null;
+        error?: string;
+      };
+      if (!response.ok) throw new Error(data.error || "Account service unavailable.");
+      if (!data.user) {
+        router.push("/account?returnTo=%2F");
+        return;
+      }
+      await requestWebPermission(data.user.email);
+    } catch (err) {
+      pushToast({
+        title: "Alerts could not be enabled",
+        description:
+          err instanceof Error ? err.message : "Account service unavailable.",
+        variant: "error",
+      });
+    }
+  };
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -392,7 +437,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {webPermission === "default" && (
                       <button
                         type="button"
-                        onClick={() => void requestWebPermission()}
+                        onClick={() => void enableAlerts()}
                         className="min-h-11 px-2 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--accent)] hover:underline"
                       >
                         Enable Alerts

@@ -37,7 +37,7 @@ import {
   triggerDownload,
 } from "@/lib/format";
 import { customerSchema } from "@/lib/validation";
-import type { Order, Product } from "@/types";
+import type { CustomerAccount, Order, Product } from "@/types";
 
 function CheckoutContent() {
   const params = useSearchParams();
@@ -73,6 +73,9 @@ function CheckoutContent() {
     postalCode: "",
     notes: "",
   });
+  const [account, setAccount] = useState<CustomerAccount | null>(null);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [accountError, setAccountError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -90,6 +93,41 @@ function CheckoutContent() {
     orderId: string;
     delivered: "sent" | "denied" | "unsupported" | "pending";
   } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then(async (response) => {
+        const data = (await response.json()) as {
+          user: CustomerAccount | null;
+          error?: string;
+        };
+        if (!response.ok) throw new Error(data.error || "Account service unavailable.");
+        if (!active) return;
+        const signedInAccount = data.user;
+        setAccount(signedInAccount);
+        if (signedInAccount) {
+          setForm((previous) => ({
+            ...previous,
+            name: signedInAccount.name,
+            email: signedInAccount.email,
+          }));
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setAccountError(
+            err instanceof Error ? err.message : "Account service unavailable."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setAccountLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!buyNowId) return;
@@ -156,6 +194,10 @@ function CheckoutContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
+    if (!account) {
+      setSubmitError("Sign in before placing an order.");
+      return;
+    }
     if (items.length === 0) {
       setSubmitError("Your bag is empty. Please add an object first.");
       return;
@@ -355,7 +397,26 @@ function CheckoutContent() {
             Return to Boutique
           </Link>
           <h1 className="font-serif font-light text-4xl sm:text-6xl leading-none text-[var(--ink)]">
-            {confirmedOrder ? (
+            {accountLoading ? (
+              <div className="border-y border-[var(--border)] py-24 text-center font-serif italic text-xl text-[var(--muted)]">
+                Checking your client account…
+              </div>
+            ) : !account ? (
+              <div className="max-w-2xl mx-auto border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-12 text-center space-y-5">
+                <Lock className="w-6 h-6 text-[var(--accent)] mx-auto" strokeWidth={1.3} />
+                <h2 className="font-serif text-3xl font-light">Sign in to continue.</h2>
+                <p className="text-sm text-[var(--ink-secondary)]">
+                  Orders are attached to a customer account and visible only to that account.
+                  {accountError ? ` ${accountError}` : ""}
+                </p>
+                <Link
+                  href="/account?returnTo=%2Fcheckout"
+                  className="btn-maison min-h-11 inline-flex items-center gap-3 px-7 py-3 text-[10px]"
+                >
+                  Sign in or create an account <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            ) : confirmedOrder ? (
               <>
                 Acquisition <span className="italic text-[var(--accent)]">confirmed</span>
               </>
@@ -609,8 +670,9 @@ function CheckoutContent() {
                   label="Full Name"
                   value={form.name}
                   onChange={(v) => updateField("name", v)}
-                  placeholder="Elena Vance"
+                  placeholder="Your account name"
                   error={fieldErrors.name}
+                  readOnly
                   required
                 />
                 <SalonField
@@ -618,8 +680,9 @@ function CheckoutContent() {
                   type="email"
                   value={form.email}
                   onChange={(v) => updateField("email", v)}
-                  placeholder="elena@example.com"
+                  placeholder="Your account email"
                   error={fieldErrors.email}
+                  readOnly
                   required
                 />
                 <div className="sm:col-span-2">
@@ -908,6 +971,7 @@ function SalonField({
   placeholder,
   error,
   type = "text",
+  readOnly = false,
   required,
 }: {
   label: string;
@@ -916,6 +980,7 @@ function SalonField({
   placeholder?: string;
   error?: string;
   type?: string;
+  readOnly?: boolean;
   required?: boolean;
 }) {
   return (
@@ -928,6 +993,7 @@ function SalonField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        readOnly={readOnly}
         className={`w-full pb-2.5 pt-1 bg-transparent border-b text-sm text-[var(--ink)] placeholder:text-[var(--muted)]/55 focus:outline-none transition-colors ${
           error
             ? "border-[var(--danger)]"

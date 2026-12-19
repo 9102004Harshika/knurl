@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import type { CartItem, OrderStatus, Product } from "@/types";
+import { formatCurrency } from "@/lib/format";
 import {
   registerWebFcmToken,
   subscribeForegroundFcmMessages,
@@ -175,7 +176,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           .then((reg) => {
             swRegRef.current = reg;
             if ("Notification" in window && Notification.permission === "granted") {
-              void registerWebFcmToken({ serviceWorkerRegistration: reg });
+              fetch("/api/auth/session", { cache: "no-store" })
+                .then(async (response) => {
+                  if (!response.ok) return;
+                  const data = (await response.json()) as {
+                    user: { email: string } | null;
+                  };
+                  if (data.user) {
+                    void registerWebFcmToken({
+                      serviceWorkerRegistration: reg,
+                      userEmail: data.user.email,
+                    });
+                  }
+                })
+                .catch(() => {});
             }
           })
           .catch(() => {
@@ -507,7 +521,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       total: number
     ): "sent" | "denied" | "unsupported" | "pending" => {
       const title = `Order Confirmed · ${orderId}`;
-      const body = `Your Knurl order totaling $${total.toFixed(2)} has been placed.`;
+      const body = `Your Knurl order totaling ${formatCurrency(total)} has been placed.`;
       recentLocalAlertRef.current.set(orderId, Date.now());
       const status = showNativeNotification(title, body, orderId);
       addActivity({ title, message: body, orderId });

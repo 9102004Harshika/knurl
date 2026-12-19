@@ -1,16 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { authErrorResponse, requireAdminAccount } from "@/lib/auth";
 import { listNotificationLogs } from "@/lib/db/repository";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    await requireAdminAccount(req);
     const logs = await listNotificationLogs();
     return NextResponse.json({ logs, total: logs.length });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load logs" },
-      { status: 500 }
-    );
+    return authErrorResponse(err, "Failed to load logs.");
   }
 }

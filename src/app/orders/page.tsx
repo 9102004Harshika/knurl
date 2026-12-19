@@ -13,7 +13,7 @@ import {
   Search,
   XCircle,
 } from "lucide-react";
-import type { Order, OrderStatus } from "@/types";
+import type { CustomerAccount, Order, OrderStatus } from "@/types";
 import {
   createOrderReceiptPdf,
   formatCurrency,
@@ -67,7 +67,26 @@ function OrdersContent() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [account, setAccount] = useState<CustomerAccount | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then(async (response) => {
+        const data = (await response.json()) as {
+          user: CustomerAccount | null;
+        };
+        if (active && response.ok) setAccount(data.user);
+      })
+      .catch(() => {
+        if (active) setAccount(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (loading || orders.length === 0 || !listRef.current) return;
@@ -116,8 +135,17 @@ function OrdersContent() {
       const res = await fetch(`/api/orders?${sp.toString()}`, {
         cache: "no-store",
       });
-      if (!res.ok) throw new Error("Failed to fetch orders");
+      if (res.status === 401) {
+        setOrders([]);
+        setAuthRequired(true);
+        return;
+      }
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed to fetch orders");
+      }
       const data = await res.json();
+      setAuthRequired(false);
       setOrders(data.orders || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load orders");
@@ -166,13 +194,18 @@ function OrdersContent() {
 
       notifyOrderStatusUpdate(orderId, nextStatus);
 
-      pushToast({
+      const toast = {
         title: `Order ${orderId} updated`,
         description: `Status updated to ${nextStatus}.`,
         variant: nextStatus === "cancelled" ? "warning" : "success",
-        undoLabel: "Undo",
-        onUndo: () => changeStatus(orderId, prevStatus, nextStatus),
-      });
+        ...(account?.role === "admin"
+          ? {
+              undoLabel: "Undo",
+              onUndo: () => changeStatus(orderId, prevStatus, nextStatus),
+            }
+          : {}),
+      } as const;
+      pushToast(toast);
     } catch (err) {
       pushToast({
         title: "Update failed",
@@ -314,9 +347,23 @@ function OrdersContent() {
           {error}
         </div>
       )}
+      {authRequired && (
+        <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 text-center space-y-4">
+          <p className="font-serif text-2xl">Sign in to open your ledger.</p>
+          <p className="text-sm text-[var(--ink-secondary)]">
+            Your orders are private to your Maison Knurl account.
+          </p>
+          <Link
+            href="/account?returnTo=%2Forders"
+            className="btn-maison min-h-11 inline-flex items-center gap-2 px-6 py-3 text-[10px]"
+          >
+            Sign in or create an account
+          </Link>
+        </div>
+      )}
 
       {/* Archive List */}
-      {loading ? (
+      {authRequired ? null : loading ? (
         <div className="space-y-6">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-44 border border-[var(--border)] skeleton-shimmer" />
@@ -476,31 +523,33 @@ function OrdersContent() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4">
-                    <label className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                      <span className="hidden sm:inline">Stage</span>
-                      <select
-                        aria-label={`Update status for ${order.orderId}`}
-                        value={order.status}
-                        onChange={(e) =>
-                          changeStatus(
-                            order.orderId,
-                            e.target.value as OrderStatus,
-                            order.status
-                          )
-                        }
-                        className="bg-transparent border-b border-[var(--border-strong)] py-1 pr-1 text-[var(--ink)] uppercase text-[10px] tracking-[0.14em] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
-                      >
-                        {STATUS_OPTIONS.map((opt) => (
-                          <option
-                            key={opt}
-                            value={opt}
-                            className="bg-[var(--surface)] text-[var(--ink)]"
-                          >
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    {account?.role === "admin" && (
+                      <label className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+                        <span className="hidden sm:inline">Stage</span>
+                        <select
+                          aria-label={`Update status for ${order.orderId}`}
+                          value={order.status}
+                          onChange={(e) =>
+                            changeStatus(
+                              order.orderId,
+                              e.target.value as OrderStatus,
+                              order.status
+                            )
+                          }
+                          className="bg-transparent border-b border-[var(--border-strong)] py-1 pr-1 text-[var(--ink)] uppercase text-[10px] tracking-[0.14em] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+                        >
+                          {STATUS_OPTIONS.map((opt) => (
+                            <option
+                              key={opt}
+                              value={opt}
+                              className="bg-[var(--surface)] text-[var(--ink)]"
+                            >
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
 
                     <button
                       type="button"
@@ -539,8 +588,9 @@ function OrdersContent() {
                       JSON
                     </button>
 
-                    {order.status !== "cancelled" &&
-                      order.status !== "delivered" && (
+                    {(account?.role === "admin"
+                      ? order.status !== "cancelled" && order.status !== "delivered"
+                      : order.status === "confirmed" || order.status === "processing") && (
                         <button
                           type="button"
                           onClick={() =>

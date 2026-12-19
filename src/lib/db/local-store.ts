@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import type { DeviceToken, NotificationLog, Order, Product } from "@/types";
 import { SEED_DEVICES, SEED_ORDERS, SEED_PRODUCTS } from "@/lib/seed-data";
+import { formatCurrency } from "@/lib/format";
 
 interface LocalStoreData {
   products: Product[];
@@ -20,11 +21,11 @@ function buildInitialData(): LocalStoreData {
     channel: "fcm",
     mode: "mock",
     title: `Order Confirmed · ${o.orderId}`,
-    message: `Thank you ${o.customer.name}! Your order totaling $${o.total.toFixed(2)} is confirmed.`,
+    message: `Thank you ${o.customer.name}! Your order totaling ${formatCurrency(o.total)} is confirmed.`,
     payload: {
       notification: {
         title: `Order Confirmed · ${o.orderId}`,
-        body: `Your order totaling $${o.total.toFixed(2)} is confirmed.`,
+        body: `Your order totaling ${formatCurrency(o.total)} is confirmed.`,
       },
       data: { orderId: o.orderId, status: o.status },
     },

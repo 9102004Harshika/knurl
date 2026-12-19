@@ -1,15 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  authErrorResponse,
+  isSameOriginRequest,
+  requireAdminAccount,
+} from "@/lib/auth";
 import { sendFcmSchema } from "@/lib/validation";
 import { dispatchFcmNotification, getFcmStatus } from "@/lib/notifications/fcm";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  return NextResponse.json(getFcmStatus());
+export async function GET(req: NextRequest) {
+  try {
+    await requireAdminAccount(req);
+    return NextResponse.json(getFcmStatus());
+  } catch (error) {
+    return authErrorResponse(error, "Unable to load FCM status.");
+  }
 }
 
 export async function POST(req: NextRequest) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: "Request origin was rejected." }, { status: 403 });
+  }
+
   try {
+    await requireAdminAccount(req);
     const raw = await req.json();
     const parsed = sendFcmSchema.safeParse(raw);
     if (!parsed.success) {
@@ -25,9 +40,6 @@ export async function POST(req: NextRequest) {
     const result = await dispatchFcmNotification(parsed.data);
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to send FCM push" },
-      { status: 500 }
-    );
+    return authErrorResponse(err, "Failed to send FCM push.");
   }
 }

@@ -1,4 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  authErrorResponse,
+  getCurrentAccount,
+  isSameOriginRequest,
+} from "@/lib/auth";
+import { formatCurrency } from "@/lib/format";
 import { createOrderSchema } from "@/lib/validation";
 import {
   appendNotificationLog,
@@ -27,24 +33,39 @@ async function generateUniqueOrderId(): Promise<string> {
 
 export async function GET(req: NextRequest) {
   try {
+    const account = await getCurrentAccount(req);
+    if (!account) {
+      return NextResponse.json({ error: "Sign in to view your orders." }, { status: 401 });
+    }
+
     const sp = req.nextUrl.searchParams;
     const status = sp.get("status") ?? undefined;
     const search = sp.get("q") ?? undefined;
-    const { orders } = await listOrders({ status, search });
+    const { orders } = await listOrders({
+      status,
+      search,
+      userId: account.role === "admin" ? undefined : account.id,
+    });
     return NextResponse.json({
       orders,
       total: orders.length,
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to fetch orders" },
-      { status: 500 }
-    );
+    return authErrorResponse(err, "Failed to fetch orders.");
   }
 }
 
 export async function POST(req: NextRequest) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: "Request origin was rejected." }, { status: 403 });
+  }
+
   try {
+    const account = await getCurrentAccount(req);
+    if (!account) {
+      return NextResponse.json({ error: "Sign in before placing an order." }, { status: 401 });
+    }
+
     const raw = await req.json();
     const parsed = createOrderSchema.safeParse(raw);
     if (!parsed.success) {
@@ -98,11 +119,16 @@ export async function POST(req: NextRequest) {
     const orderId = await generateUniqueOrderId();
     const now = new Date().toISOString();
 
+    const customer = {
+      ...parsed.data.customer,
+      name: account.name,
+      email: account.email,
+    };
     const fcmResult = await notifyOrderPlaced({
       orderId,
       total,
-      customerName: parsed.data.customer.name,
-      customerEmail: parsed.data.customer.email,
+      customerName: customer.name,
+      customerEmail: customer.email,
     });
 
     const webStatus = parsed.data.webNotificationStatus ?? "pending";
@@ -112,7 +138,7 @@ export async function POST(req: NextRequest) {
         channel: "web",
         mode: "live",
         title: `Order Confirmed · ${orderId}`,
-        message: `Browser notification ${webStatus} for order totaling $${total.toFixed(2)}.`,
+        message: `Browser notification ${webStatus} for order totaling ${formatCurrency(total)}.`,
         payload: { orderId, status: webStatus },
         targetsCount: webStatus === "sent" ? 1 : 0,
         status: webStatus === "sent" ? "sent" : "denied",
@@ -121,11 +147,12 @@ export async function POST(req: NextRequest) {
 
     const order: Order = {
       orderId,
+      userId: account.id,
       items: lineItems,
       subtotal,
       tax,
       total,
-      customer: parsed.data.customer,
+      customer,
       status: "confirmed",
       notifications: {
         web: {
@@ -157,9 +184,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ order: saved }, { status: 201 });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to process order" },
-      { status: 500 }
-    );
+    return authErrorResponse(err, "Failed to process order.");
   }
 }

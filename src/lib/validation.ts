@@ -1,5 +1,16 @@
 import { z } from "zod";
 
+export const registerAccountSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
+  email: z.string().trim().email("Enter a valid email address").max(160),
+  password: z.string().min(12, "Password must be at least 12 characters").max(128),
+});
+
+export const loginAccountSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address").max(160),
+  password: z.string().min(1, "Enter your password").max(128),
+});
+
 export const customerSchema = z.object({
   name: z.string().trim().min(2, "Full name is required (min 2 chars)").max(100),
   email: z.string().trim().email("Enter a valid email address").max(160),

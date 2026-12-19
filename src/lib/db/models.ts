@@ -24,6 +24,7 @@ const ProductSchema = new Schema(
 const OrderSchema = new Schema(
   {
     orderId: { type: String, required: true, unique: true, index: true },
+    userId: { type: String, index: true },
     items: [
       {
         productId: String,
@@ -68,6 +69,25 @@ const OrderSchema = new Schema(
   { versionKey: false }
 );
 
+const UserSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 100 },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+      lowercase: true,
+      trim: true,
+      maxlength: 160,
+    },
+    passwordHash: { type: String, required: true, select: false },
+    role: { type: String, enum: ["customer", "admin"], default: "customer" },
+    createdAt: { type: String, required: true },
+  },
+  { versionKey: false }
+);
+
 const DeviceTokenSchema = new Schema(
   {
     id: { type: String, required: true, unique: true, index: true },
@@ -106,6 +126,8 @@ export const ProductModel: Model<any> =
   mongoose.models.Product || mongoose.model("Product", ProductSchema);
 export const OrderModel: Model<any> =
   mongoose.models.Order || mongoose.model("Order", OrderSchema);
+export const UserModel: Model<any> =
+  mongoose.models.User || mongoose.model("User", UserSchema);
 export const DeviceTokenModel: Model<any> =
   mongoose.models.DeviceToken || mongoose.model("DeviceToken", DeviceTokenSchema);
 export const NotificationLogModel: Model<any> =
