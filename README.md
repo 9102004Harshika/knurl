@@ -1,4 +1,4 @@
-# Maison Knurl:-https://knurl-twdb-4j95xi1ua-9102004harshikas-projects.vercel.app/
+# Maison Knurl:-https://knurl-twdb.vercel.app/
 
 Maison Knurl is a mobile-responsive storefront for precision hardware and workspace products. It is built with Next.js App Router, React, TypeScript, Tailwind CSS, MongoDB/Mongoose, Elasticsearch, and Firebase Cloud Messaging.
 
