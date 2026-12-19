@@ -145,6 +145,35 @@ export default function AccountPage() {
             </div>
           ) : (
             <div className="max-w-lg mx-auto space-y-8">
+              <div role="group" aria-label="Account options" className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  aria-pressed={mode === "login"}
+                  onClick={() => {
+                    setError(null);
+                    setMode("login");
+                  }}
+                  className={`min-h-11 px-4 py-3 text-[10px] uppercase tracking-[0.16em] ${
+                    mode === "login" ? "btn-maison" : "btn-atelier-outline"
+                  }`}
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "register"}
+                  onClick={() => {
+                    setError(null);
+                    setMode("register");
+                  }}
+                  className={`min-h-11 px-4 py-3 text-[10px] uppercase tracking-[0.16em] ${
+                    mode === "register" ? "btn-maison" : "btn-atelier-outline"
+                  }`}
+                >
+                  Create account
+                </button>
+              </div>
+
               <div className="space-y-2">
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--muted)]">
                   {mode === "register" ? "Create your account" : "Client sign-in"}
@@ -206,20 +235,6 @@ export default function AccountPage() {
                   )}
                 </button>
               </form>
-
-              <p className="text-sm text-[var(--ink-secondary)]">
-                {mode === "register" ? "Already have an account?" : "New to Maison Knurl?"}{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError(null);
-                    setMode(mode === "register" ? "login" : "register");
-                  }}
-                  className="underline underline-offset-4 text-[var(--ink)]"
-                >
-                  {mode === "register" ? "Sign in" : "Create an account"}
-                </button>
-              </p>
             </div>
           )}
         </section>
