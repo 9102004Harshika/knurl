@@ -17,9 +17,13 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
+    if (new URLSearchParams(window.location.search).get("mode") === "create") {
+      setMode("register");
+    }
     fetch("/api/auth/session", { cache: "no-store" })
       .then(async (response) => {
         const data = await response.json();
@@ -42,6 +46,7 @@ export default function AccountPage() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
+    setNotice(null);
     setSubmitting(true);
     try {
       const response = await fetch(`/api/auth/${mode === "register" ? "register" : "login"}`, {
@@ -57,12 +62,27 @@ export default function AccountPage() {
       };
       if (!response.ok) throw new Error(data.error || "Unable to continue.");
       if (!data.user) throw new Error("The account response was incomplete.");
+
+      if (mode === "register") {
+        setEmail(data.user.email);
+        setPassword("");
+        setMode("login");
+        setNotice("Account created. Sign in to continue.");
+
+        const params = new URLSearchParams(window.location.search);
+        params.delete("mode");
+        const query = params.toString();
+        router.replace(query ? `/account?${query}` : "/account");
+        return;
+      }
+
       setAccount(data.user);
+      window.dispatchEvent(new Event("knurl:auth-change"));
       const returnTo = new URLSearchParams(window.location.search).get("returnTo");
       router.push(
         returnTo?.startsWith("/") && !returnTo.startsWith("//")
           ? returnTo
-          : "/orders"
+          : "/"
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to continue.");
@@ -80,6 +100,7 @@ export default function AccountPage() {
       if (!response.ok) throw new Error(data.error || "Unable to sign out.");
       setAccount(null);
       setPassword("");
+      window.dispatchEvent(new Event("knurl:auth-change"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign out.");
     } finally {
@@ -187,6 +208,11 @@ export default function AccountPage() {
                 <div role="alert" className="border-l-2 border-[var(--danger)] bg-[var(--surface-stone)] p-4 text-sm text-[var(--danger)]">
                   {error}
                 </div>
+              )}
+              {notice && (
+                <p role="status" className="border-l-2 border-[var(--live)] bg-[var(--surface-stone)] p-4 text-sm text-[var(--ink-secondary)]">
+                  {notice}
+                </p>
               )}
 
               <form onSubmit={submit} className="space-y-6">

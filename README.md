@@ -102,6 +102,8 @@ Run one development server for this checkout. If port 3000 is already occupied, 
 
 `NEXT_PUBLIC_*` values are sent to browsers; never put private keys or database credentials in them.
 
+For Vercel, add `AUTH_SECRET` under **Project Settings → Environment Variables** for Production (and Preview if needed). Generate a value with the command above, keep it stable across deployments, then redeploy. If it is missing or shorter than 32 bytes, account authentication intentionally returns a configuration error. Keep this secret in Vercel, not in GitHub.
+
 ## Pages
 
 | Path | Purpose |

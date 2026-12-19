@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Bell,
   Heart,
+  LogIn,
   Minus,
   Moon,
   Plus,
@@ -15,6 +16,7 @@ import {
   ShoppingBag,
   Sun,
   Trash2,
+  UserRound,
   WifiOff,
   Vibrate,
   Volume2,
@@ -27,11 +29,15 @@ import { useMotion } from "./motion/MotionProvider";
 import { HealthStrip } from "./motion/HealthStrip";
 import { formatCurrency, formatTimeOnly } from "@/lib/format";
 import { getEase, gsap, prefersReducedMotion } from "@/lib/motion/gsap";
-import type { Product } from "@/types";
+import type { CustomerAccount, Product } from "@/types";
 
 const NAV_LINKS = [
   { href: "/", label: "Collection" },
   { href: "/orders", label: "Orders" },
+];
+
+const MOBILE_NAV_LINKS = [
+  ...NAV_LINKS,
   { href: "/account", label: "Account" },
 ];
 
@@ -75,6 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [bellOpen, setBellOpen] = useState(false);
   const [hapticsSupported, setHapticsSupported] = useState(false);
+  const [currentAccount, setCurrentAccount] = useState<CustomerAccount | null>(null);
   const bellRef = useRef<HTMLDivElement | null>(null);
   const bellMenuRef = useRef<HTMLDivElement | null>(null);
   const [wishlistProducts, setWishlistProducts] = useState<Product[]>([]);
@@ -92,6 +99,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setHapticsSupported(typeof navigator.vibrate === "function");
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadAccount = async () => {
+      try {
+        const response = await fetch("/api/auth/session", { cache: "no-store" });
+        const data = (await response.json()) as {
+          user?: CustomerAccount | null;
+          error?: string;
+        };
+        if (!response.ok) {
+          throw new Error(data.error || "Account service unavailable.");
+        }
+        if (active) setCurrentAccount(data.user ?? null);
+      } catch (error) {
+        console.error("Unable to load account session.", error);
+        if (active) setCurrentAccount(null);
+      }
+    };
+
+    void loadAccount();
+    window.addEventListener("knurl:auth-change", loadAccount);
+    return () => {
+      active = false;
+      window.removeEventListener("knurl:auth-change", loadAccount);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (webPermission !== "granted") return;
@@ -545,12 +579,52 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {cartCount}
               </span>
             </button>
+
+            {currentAccount ? (
+              <Link
+                href="/account"
+                onClick={(e) => handleNavClick(e, "/account")}
+                aria-label={`Your profile, ${currentAccount.name}`}
+                title="Your profile"
+                data-cursor="PROFILE"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 border border-[var(--border-strong)] px-2 sm:px-3 text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              >
+                <UserRound className="w-4 h-4" strokeWidth={1.4} />
+                <span className="hidden xl:inline max-w-28 truncate text-[10px] uppercase tracking-[0.16em]">
+                  {currentAccount.name}
+                </span>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/account?mode=create"
+                  onClick={(e) => handleNavClick(e, "/account?mode=create")}
+                  data-cursor="JOIN"
+                  className="hidden lg:inline-flex min-h-11 items-center border border-[var(--border-strong)] px-3 text-[9px] uppercase tracking-[0.13em] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                >
+                  Create account
+                </Link>
+                <Link
+                  href="/account"
+                  onClick={(e) => handleNavClick(e, "/account")}
+                  aria-label="Log in"
+                  title="Log in"
+                  data-cursor="SIGN IN"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-2 sm:px-3 text-[#FAF9F7] hover:opacity-90 transition-opacity"
+                >
+                  <LogIn className="w-4 h-4 lg:hidden" strokeWidth={1.4} />
+                  <span className="hidden lg:inline text-[9px] uppercase tracking-[0.16em]">
+                    Log in
+                  </span>
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
         {/* Mobile Nav */}
-        <div className="md:hidden grid grid-cols-2 border-t border-[var(--border)]">
-          {NAV_LINKS.map((link, idx) => {
+        <div className="md:hidden grid grid-cols-3 border-t border-[var(--border)]">
+          {MOBILE_NAV_LINKS.map((link, idx) => {
             const active =
               link.href === "/"
                 ? pathname === "/"
@@ -561,7 +635,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
                 className={`min-h-11 py-2 text-center text-[10px] uppercase tracking-[0.2em] ${
-                  idx === 0 ? "border-r border-[var(--border)]" : ""
+                  idx < MOBILE_NAV_LINKS.length - 1
+                    ? "border-r border-[var(--border)]"
+                    : ""
                 } ${
                   active
                     ? "text-[var(--accent)] font-medium"

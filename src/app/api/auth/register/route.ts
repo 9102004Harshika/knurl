@@ -4,7 +4,6 @@ import {
   authErrorResponse,
   hashPassword,
   isSameOriginRequest,
-  setAuthCookie,
 } from "@/lib/auth";
 import { connectMongo } from "@/lib/db/mongodb";
 import { UserModel } from "@/lib/db/models";
@@ -72,7 +71,6 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-    setAuthCookie(response, String(user._id));
     return response;
   } catch (error) {
     if (isDuplicateKeyError(error)) {
