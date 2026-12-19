@@ -17,6 +17,19 @@ const STALE_TOKEN_CODES = new Set([
   "messaging/invalid-registration-token",
 ]);
 
+const VERCEL_WIF_REQUIRED_VARS = [
+  "GCP_PROJECT_ID",
+  "GCP_PROJECT_NUMBER",
+  "GCP_SERVICE_ACCOUNT_EMAIL",
+  "GCP_WORKLOAD_IDENTITY_POOL_ID",
+  "GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID",
+  "GCP_AUDIENCE",
+] as const;
+
+function missingVercelWifVariables(): string[] {
+  return VERCEL_WIF_REQUIRED_VARS.filter((name) => !process.env[name]?.trim());
+}
+
 function normalizePrivateKey(raw: string): string {
   const trimmed = raw.trim();
   const unwrapped =
@@ -51,11 +64,12 @@ function hasAdcCredentials(): boolean {
 }
 
 function hasVercelWifCredentials(): boolean {
-  return process.env.VERCEL === "1" && Boolean(process.env.GCP_PROJECT_ID?.trim());
+  return process.env.VERCEL === "1" && missingVercelWifVariables().length === 0;
 }
 
 export function getFcmAuthMode(): "service_account" | "adc" | "vercel_wif" | "none" {
-  const projectId = process.env.FIREBASE_PROJECT_ID?.trim() ?? process.env.GCP_PROJECT_ID?.trim();
+  const projectId =
+    process.env.FIREBASE_PROJECT_ID?.trim() || process.env.GCP_PROJECT_ID?.trim();
   if (!projectId) return "none";
 
   if (hasVercelWifCredentials()) {
@@ -97,7 +111,9 @@ function getFirebaseApp(): admin.app.App | null {
   if (authMode === "none" || authMode === "vercel_wif") return null;
   if (admin.apps.length > 0) return admin.apps[0]!;
 
-  const projectId = process.env.FIREBASE_PROJECT_ID!.trim();
+  const projectId =
+    process.env.FIREBASE_PROJECT_ID?.trim() || process.env.GCP_PROJECT_ID?.trim();
+  if (!projectId) return null;
 
   if (authMode === "service_account") {
     return admin.initializeApp({
@@ -122,6 +138,12 @@ export function getFcmStatus() {
   const webConfigured = isWebFcmConfigured();
   let detail =
     "Unconfigured — run `gcloud auth application-default login` with FIREBASE_PROJECT_ID (ADC), or set FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY, or configure Vercel WIF with GCP_* variables";
+  if (authMode === "none" && process.env.VERCEL === "1") {
+    const missing = missingVercelWifVariables();
+    detail =
+      `Vercel OIDC is enabled, but Firebase Admin authentication is not configured. ` +
+      `Set ${missing.join(", ")} and configure the Google Cloud Workload Identity provider and service-account IAM bindings.`;
+  }
   if (authMode === "vercel_wif") {
     detail = webConfigured
       ? "Firebase Admin (Vercel WIF) & Web Client SDKs configured (live push dispatch)"

@@ -36,6 +36,7 @@ import {
   triggerBlobDownload,
   triggerDownload,
 } from "@/lib/format";
+import { primeOrderReceivedSound } from "@/lib/notifications/order-sound";
 import { customerSchema } from "@/lib/validation";
 import type { CustomerAccount, Order, Product } from "@/types";
 
@@ -53,6 +54,7 @@ function CheckoutContent() {
     requestWebPermission,
     notifyOrderConfirmed,
     pushToast,
+    soundEnabled,
   } = useApp();
 
   const [buyNowItem, setBuyNowItem] = useState<{
@@ -214,6 +216,7 @@ function CheckoutContent() {
       return;
     }
 
+    if (soundEnabled) primeOrderReceivedSound();
     setSubmitting(true);
     try {
       const webStatus =
@@ -297,7 +300,7 @@ function CheckoutContent() {
             ? "Alerts are off. You can enable them from the portal header."
             : "Your certificate is saved in the Order Archive.",
         variant: toastInfo.delivered === "sent" ? "success" : "info",
-      });
+      }, { feedback: false });
     };
 
     if (prefersReducedMotion()) {

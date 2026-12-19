@@ -16,6 +16,10 @@ import {
   registerWebFcmToken,
   subscribeForegroundFcmMessages,
 } from "@/lib/notifications/fcm-client";
+import {
+  playOrderReceivedSound,
+  primeOrderReceivedSound,
+} from "@/lib/notifications/order-sound";
 
 export interface ToastItem {
   id: string;
@@ -93,7 +97,10 @@ interface AppContextValue {
   ) => "sent" | "denied" | "unsupported" | "pending";
   notifyOrderStatusUpdate: (orderId: string, status: OrderStatus) => void;
   toasts: ToastItem[];
-  pushToast: (toast: Omit<ToastItem, "id">) => void;
+  pushToast: (
+    toast: Omit<ToastItem, "id">,
+    options?: { feedback?: boolean }
+  ) => void;
   dismissToast: (id: string) => void;
   activities: ActivityItem[];
   unreadCount: number;
@@ -143,6 +150,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [hapticsEnabled, setHapticsEnabled] = useState(false);
+  const updateSoundEnabled = useCallback((enabled: boolean) => {
+    if (enabled) {
+      primeOrderReceivedSound();
+      playOrderReceivedSound(true);
+    }
+    setSoundEnabled(enabled);
+  }, []);
 
   // Hydrate persisted state and register service worker for background order alerts
   useEffect(() => {
@@ -246,11 +260,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const pushToast = useCallback(
-    (toast: Omit<ToastItem, "id">) => {
+    (
+      toast: Omit<ToastItem, "id">,
+      options?: { feedback?: boolean }
+    ) => {
       const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       setToasts((prev) => [{ ...toast, id }, ...prev].slice(0, 4));
       window.setTimeout(() => dismissToast(id), toast.onUndo ? 5500 : 3800);
-      playInteractionFeedback(soundEnabled, hapticsEnabled);
+      if (options?.feedback !== false) {
+        playInteractionFeedback(soundEnabled, hapticsEnabled);
+      }
     },
     [dismissToast, soundEnabled, hapticsEnabled]
   );
@@ -451,6 +470,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           return;
         }
       }
+      const isOrderReceived = msg.eventType === "order_placed";
+      if (isOrderReceived) {
+        playOrderReceivedSound(soundEnabled);
+      }
       addActivity({
         title: msg.title,
         message: msg.body,
@@ -460,7 +483,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         title: msg.title,
         description: msg.body,
         variant: "info",
-      });
+      }, { feedback: !isOrderReceived });
     }).then((unsub) => {
       if (!active) {
         unsub();
@@ -473,7 +496,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       active = false;
       unsubscribe?.();
     };
-  }, [addActivity, pushToast, webPermission]);
+  }, [addActivity, pushToast, soundEnabled, webPermission]);
 
   const requestWebPermission = useCallback(
     async (userEmail?: string): Promise<AlertPermission> => {
@@ -523,11 +546,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const title = `Order Confirmed · ${orderId}`;
       const body = `Your Knurl order totaling ${formatCurrency(total)} has been placed.`;
       recentLocalAlertRef.current.set(orderId, Date.now());
+      playOrderReceivedSound(soundEnabled);
       const status = showNativeNotification(title, body, orderId);
       addActivity({ title, message: body, orderId });
       return status;
     },
-    [addActivity, showNativeNotification]
+    [addActivity, showNativeNotification, soundEnabled]
   );
 
   const notifyOrderStatusUpdate = useCallback(
@@ -636,7 +660,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     addActivity,
     isOnline,
     soundEnabled,
-    setSoundEnabled,
+    setSoundEnabled: updateSoundEnabled,
     hapticsEnabled,
     setHapticsEnabled,
   };

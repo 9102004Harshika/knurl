@@ -14,6 +14,7 @@ The current checkout is a **demo order flow**. It reserves inventory and stores 
 - Elasticsearch `multi_match` search and inventory indexing, with a scored fuzzy search fallback.
 - MongoDB persistence through Mongoose for users, products, orders, device tokens, and notification logs. Product browsing can fall back to `data/store.runtime.json`; accounts and orders require MongoDB.
 - Firebase Admin FCM dispatch, browser notification permission, web token registration, service-worker notifications, and notification logs.
+- A custom in-app order chime, played after order confirmation and for foreground order-received pushes when the Sound preference is enabled.
 - Curtain-reveal page transitions, an animated Maison Knurl mark, a first-load splash, reduced-motion handling, optional sound, and supported-device haptics.
 
 ## Requirements
@@ -205,6 +206,10 @@ If Elasticsearch is unreachable or the index cannot answer a query, the service 
 
 The Web client requests notification permission only after a user action, registers a service worker, obtains an FCM Web token, and registers it through `/api/notifications/devices`. `public/sw.js` displays background pushes and opens `/orders?highlight=<orderId>` when clicked. Firebase Admin sends order/status notifications to registered tokens and prunes invalid tokens after multicast failures.
 
+For production FCM sending, the Vercel OIDC setting is only the token issuer. Google Cloud must also have a Workload Identity Pool/provider trusting the Team issuer, a service account with Firebase Cloud Messaging permission, and a `roles/iam.workloadIdentityUser` binding for the Vercel production subject. Set all six `GCP_*` variables in Vercel and redeploy; `.env.example` lists them. `/api/health` reports `fcm.authMode` and `fcm.webConfigured`: `webConfigured: true` only confirms browser Firebase settings, not Admin send authorization. A signed-in browser must grant notification permission to register its FCM token.
+
+The custom order chime is generated in-page and follows the footer Sound setting. Browsers do not provide a supported way for a service worker to play a custom audio file for a background Web Push notification. Native Android/iOS custom notification sounds require native app code and bundled sound files; this repository is a web app.
+
 The backend token schema accepts `web`, `android`, and `ios` platforms. **This repository does not include native Android or iOS applications or their Firebase SDK code.** A native app must obtain its own FCM token with the platform SDK and call the device registration API before that platform can receive pushes. Browser notifications require HTTPS in deployment (localhost is suitable for development).
 
 ## Current scope and production checklist
@@ -218,6 +223,7 @@ The backend token schema accepts `web`, `android`, and `ios` platforms. **This r
 - Email/password registration and login, signed sessions, account-owned orders, and admin-only maintenance endpoints.
 - Elasticsearch search/index code and offline fallback.
 - Firebase Admin dispatch code, Web FCM registration, service-worker display, and delivery logs.
+- Optional custom in-app order-received sound and haptic feedback.
 - PDF receipt, CSV/JSON downloads, and health reporting.
 
 ### Not implemented / required before accepting customers

@@ -671,7 +671,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 aria-pressed={soundEnabled}
                 onClick={() => setSoundEnabled(!soundEnabled)}
-                title={soundEnabled ? "Turn sound feedback off" : "Turn sound feedback on"}
+                title={
+                  soundEnabled
+                    ? "Turn order chime and sound feedback off"
+                    : "Turn on the order chime and sound feedback"
+                }
                 className="min-h-11 inline-flex items-center gap-2 px-2.5 text-[10px] uppercase tracking-[0.14em] hover:text-[var(--ink)]"
               >
                 {soundEnabled ? (
