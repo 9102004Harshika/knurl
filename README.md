@@ -67,7 +67,7 @@ The current checkout is a **demo order flow**. It reserves inventory and stores 
    npm run start
    ```
 
-   Run the configured linter with `npm run lint`.
+   `npm run build` also checks TypeScript. `npm run lint` currently opens Next.js's first-time ESLint configuration prompt; configure ESLint before relying on lint checks.
 
 The seed command requires a reachable MongoDB instance to seed MongoDB. Without one, the app uses the JSON demo store. Elasticsearch reindexing also requires a reachable Elasticsearch node.
 
@@ -220,11 +220,11 @@ The backend token schema accepts `web`, `android`, and `ios` platforms. **This r
 
 ### Not implemented / required before accepting customers
 
-- Email verification, password reset, login throttling, and account recovery.
+- Email verification, password reset/recovery, and login throttling.
 - A payment provider, payment authorization/capture/refund flow, or verified payment webhooks. Never store raw card numbers or CVVs in MongoDB; use a payment provider's hosted/tokenized flow.
 - A production shipping/tax configuration. The demo currently formats prices in INR and applies a fixed 8% estimated tax; confirm applicable GST and business rules before taking orders.
 - Native Android/iOS applications. Only the server-side FCM token registry and dispatch accommodate those platform labels.
-- Distributed rate limiting, email verification, password recovery, audit/operations tooling, and a dedicated admin interface.
+- Distributed rate limiting, audit/operations tooling, and a dedicated admin interface.
 - A deployed live demo. No public application URL is configured.
 - Production monitoring, backups, privacy/terms pages, and operational incident procedures.
 
@@ -238,4 +238,4 @@ For production, choose and configure a payment provider and business/tax rules, 
 
 ## Assessment and authorship
 
-This README describes the implementation currently present in this repository; it does not claim that unimplemented account/payment features exist. Review and understand the code before presenting it, and disclose any assistance in accordance with the assessment's authorship and AI-use rules.
+This README distinguishes the implemented customer accounts from payment processing and account-recovery features that are not implemented. Review and understand the code before presenting it, and disclose any assistance in accordance with the assessment's authorship and AI-use rules.

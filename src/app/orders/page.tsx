@@ -60,6 +60,9 @@ const STATUS_LABEL_STYLE: Record<OrderStatus, string> = {
 function OrdersContent() {
   const searchParams = useSearchParams();
   const highlightId = searchParams.get("highlight");
+  const returnTo = searchParams.size
+    ? `/orders?${searchParams.toString()}`
+    : "/orders";
 
   const { pushToast, notifyOrderStatusUpdate } = useApp();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -354,7 +357,7 @@ function OrdersContent() {
             Your orders are private to your Maison Knurl account.
           </p>
           <Link
-            href="/account?returnTo=%2Forders"
+            href={`/account?returnTo=${encodeURIComponent(returnTo)}`}
             className="btn-maison min-h-11 inline-flex items-center gap-2 px-6 py-3 text-[10px]"
           >
             Sign in or create an account
