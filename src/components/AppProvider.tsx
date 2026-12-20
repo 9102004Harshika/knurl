@@ -148,8 +148,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   ]);
   const [isOnline, setIsOnline] = useState(true);
   const [hydrated, setHydrated] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const [hapticsEnabled, setHapticsEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [hapticsEnabled, setHapticsEnabled] = useState(true);
   const updateSoundEnabled = useCallback((enabled: boolean) => {
     if (enabled) {
       primeOrderReceivedSound();
@@ -171,8 +171,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (savedCart) setCart(JSON.parse(savedCart));
       const savedWish = localStorage.getItem("knurl_wishlist");
       if (savedWish) setWishlist(JSON.parse(savedWish));
-      setSoundEnabled(localStorage.getItem("knurl_sound") === "true");
-      setHapticsEnabled(localStorage.getItem("knurl_haptics") === "true");
+      const savedSound = localStorage.getItem("knurl_sound");
+      const savedHaptics = localStorage.getItem("knurl_haptics");
+      setSoundEnabled(savedSound !== "false");
+      setHapticsEnabled(savedHaptics !== "false");
     } catch {
       // Ignore storage access errors
     }
@@ -435,15 +437,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       const url = `/orders?highlight=${encodeURIComponent(orderId)}`;
       const reg = swRegRef.current;
+      const notificationOptions = {
+        body,
+        icon: "/icons/knurl-192.png",
+        badge: "/icons/knurl-badge-72.png",
+        vibrate: [160, 80, 160, 80, 260],
+        silent: false,
+        tag: orderId,
+        renotify: true,
+        data: { url, orderId },
+      };
       if (reg && typeof reg.showNotification === "function") {
         reg
-          .showNotification(title, {
-            body,
-            tag: orderId,
-            data: { url, orderId },
-          })
+          .showNotification(title, notificationOptions)
           .catch(() => {
-            const n = new Notification(title, { body, tag: orderId });
+            const n = new Notification(title, {
+              body,
+              icon: "/icons/knurl-192.png",
+              tag: orderId,
+            });
             n.onclick = () => {
               window.focus();
               router.push(url);
@@ -452,7 +464,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return "sent";
       }
       try {
-        const n = new Notification(title, { body, tag: orderId });
+        const n = new Notification(title, {
+          body,
+          icon: "/icons/knurl-192.png",
+          tag: orderId,
+        });
         n.onclick = () => {
           window.focus();
           router.push(url);
@@ -489,9 +505,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           return;
         }
       }
-      const isOrderReceived = msg.eventType === "order_placed";
-      if (isOrderReceived) {
-        playOrderReceivedSound(soundEnabled);
+      playOrderReceivedSound(soundEnabled);
+      if (hapticsEnabled && typeof navigator.vibrate === "function") {
+        navigator.vibrate([160, 80, 160, 80, 260]);
       }
       addActivity({
         title: msg.title,
@@ -502,7 +518,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         title: msg.title,
         description: msg.body,
         variant: "info",
-      }, { feedback: !isOrderReceived });
+      }, { feedback: false });
     }).then((unsub) => {
       if (!active) {
         unsub();
@@ -515,7 +531,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       active = false;
       unsubscribe?.();
     };
-  }, [addActivity, pushToast, soundEnabled, webPermission]);
+  }, [addActivity, hapticsEnabled, pushToast, soundEnabled, webPermission]);
 
   const requestWebPermission = useCallback(
     async (userEmail?: string): Promise<AlertPermission> => {
@@ -562,26 +578,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       orderId: string,
       total: number
     ): "sent" | "denied" | "unsupported" | "pending" => {
-      const title = `Order Confirmed · ${orderId}`;
-      const body = `Your Knurl order totaling ${formatCurrency(total)} has been placed.`;
+      const title = `Maison Knurl · Order Confirmed · ${orderId}`;
+      const body = `Your Maison Knurl order totaling ${formatCurrency(total)} has been placed.`;
       recentLocalAlertRef.current.set(orderId, Date.now());
       playOrderReceivedSound(soundEnabled);
+      if (hapticsEnabled && typeof navigator.vibrate === "function") {
+        navigator.vibrate([160, 80, 160, 80, 260]);
+      }
       const status = showNativeNotification(title, body, orderId);
       addActivity({ title, message: body, orderId });
       return status;
     },
-    [addActivity, showNativeNotification, soundEnabled]
+    [addActivity, hapticsEnabled, showNativeNotification, soundEnabled]
   );
 
   const notifyOrderStatusUpdate = useCallback(
     (orderId: string, status: OrderStatus) => {
-      const title = `Order ${status.charAt(0).toUpperCase() + status.slice(1)} · ${orderId}`;
+      const title = `Maison Knurl · Order ${status.charAt(0).toUpperCase() + status.slice(1)} · ${orderId}`;
       const body = `Your order is now ${STATUS_LABELS[status]}.`;
       recentLocalAlertRef.current.set(orderId, Date.now());
+      playOrderReceivedSound(soundEnabled);
+      if (hapticsEnabled && typeof navigator.vibrate === "function") {
+        navigator.vibrate([160, 80, 160, 80, 260]);
+      }
       showNativeNotification(title, body, orderId);
       addActivity({ title, message: body, orderId });
     },
-    [addActivity, showNativeNotification]
+    [addActivity, hapticsEnabled, showNativeNotification, soundEnabled]
   );
 
   // Global keyboard shortcuts: / focus search, Esc close drawers, G+O orders, G+S shop

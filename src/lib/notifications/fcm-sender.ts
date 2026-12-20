@@ -51,6 +51,10 @@ export async function sendFcmMessage(message: FcmMessage): Promise<FcmSendResult
         notification: {
           title: message.title,
           body: message.body,
+          icon: "/icons/knurl-192.png",
+          badge: "/icons/knurl-badge-72.png",
+          vibrate: [160, 80, 160, 80, 260],
+          silent: false,
           tag: message.data?.orderId ?? "",
           renotify: true,
         },
@@ -114,7 +118,16 @@ export async function sendFcmMulticast(
           apns: { payload: { aps: { sound: "default" } } },
           webpush: {
             headers: { Urgency: "high" },
-            notification: { title, body, tag: data.orderId ?? "", renotify: true },
+            notification: {
+              title,
+              body,
+              icon: "/icons/knurl-192.png",
+              badge: "/icons/knurl-badge-72.png",
+              vibrate: [160, 80, 160, 80, 260],
+              silent: false,
+              tag: data.orderId ?? "",
+              renotify: true,
+            },
           },
         },
       };

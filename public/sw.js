@@ -17,7 +17,7 @@ self.addEventListener("push", (event) => {
   const notification = payload.notification || {};
   const data = payload.data || {};
   const fcmOptions = (payload.fcmOptions && payload.fcmOptions.link) || "";
-  const title = notification.title || data.title || "Knurl Order Update";
+  const title = notification.title || data.title || "Maison Knurl · Order Update";
   const body =
     notification.body ||
     data.message ||
@@ -32,6 +32,10 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
+      icon: notification.icon || "/icons/knurl-192.png",
+      badge: notification.badge || "/icons/knurl-badge-72.png",
+      vibrate: notification.vibrate || [160, 80, 160, 80, 260],
+      silent: false,
       tag: notification.tag || orderId || "knurl-order-update",
       renotify: notification.renotify ?? true,
       data: { url, orderId },

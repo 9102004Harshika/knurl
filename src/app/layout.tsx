@@ -8,8 +8,23 @@ import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: "Maison Knurl — Precision Hardware & Acoustic Objects",
+  applicationName: "Maison Knurl",
   description:
     "Precision-machined acoustics, titanium timepieces, and sculptural desk instruments crafted for quiet permanence.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/knurl-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/knurl-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: "/icons/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({

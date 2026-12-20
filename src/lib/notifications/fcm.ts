@@ -317,6 +317,10 @@ export async function dispatchFcmNotification(input: {
           notification: {
             title: input.title,
             body: input.message,
+            icon: "/icons/knurl-192.png",
+            badge: "/icons/knurl-badge-72.png",
+            vibrate: [160, 80, 160, 80, 260],
+            silent: false,
             tag: input.orderId,
             renotify: true,
           },
@@ -397,8 +401,8 @@ export async function notifyOrderPlaced(order: {
     orderId: order.orderId,
     userEmail: order.customerEmail,
     eventType: "order_placed",
-    title: `Order Confirmed · ${order.orderId}`,
-    message: `Hi ${order.customerName}, your Knurl order for ${formatCurrency(order.total)} is confirmed.`,
+    title: `Maison Knurl · Order Confirmed · ${order.orderId}`,
+    message: `Hi ${order.customerName}, your Maison Knurl order for ${formatCurrency(order.total)} is confirmed.`,
   });
 }
 
@@ -431,7 +435,7 @@ export async function notifyOrderStatusChanged(order: Order) {
     orderId: order.orderId,
     userEmail: order.customer.email,
     eventType: "order_status_changed",
-    title: `${copy.title} · ${order.orderId}`,
+    title: `Maison Knurl · ${copy.title} · ${order.orderId}`,
     message: copy.message(order.orderId),
   });
 }
